@@ -34,6 +34,7 @@ namespace Meridian.ViewModel
             {MainResources.SettingsMenuHotkeys, "/View/Settings/SettingsHotkeysView.xaml"},
             {MainResources.SettingsRemotePlay, "/View/Settings/SettingsRemotePlayView.xaml"},
             {MainResources.SettingsMenuAccounts, "/View/Settings/SettingsAccountsView.xaml"},
+            {MainResources.SettingsMenuUpdates, "/View/Settings/SettingsUpdatesView.xaml"},
             {MainResources.SettingsMenuAbout, "/View/Settings/SettingsAboutView.xaml"}
         };
 
@@ -100,6 +101,8 @@ namespace Meridian.ViewModel
         private bool _enableRemotePlay;
         private bool _useHttps;
         private string _instanceAddress;
+        private bool _enableDiscordRpc;
+        private string _discordClientId;
 
         private bool _isSidebarOpened;
 
@@ -120,6 +123,10 @@ namespace Meridian.ViewModel
         public RelayCommand SignOutLastFmCommand { get; private set; }
 
         public RelayCommand CheckUpdatesCommand { get; private set; }
+
+        public RelayCommand DownloadUpdateCommand { get; private set; }
+
+        public RelayCommand OpenReleasePageCommand { get; private set; }
 
         public RelayCommand ClearCacheCommand { get; private set; }
 
@@ -197,7 +204,10 @@ namespace Meridian.ViewModel
             set
             {
                 if (Set(ref _checkForUpdates, value))
-                    CanSave = true;
+                {
+                    Domain.Settings.Instance.CheckForUpdates = value;
+                    Domain.Settings.Instance.Save();
+                }
             }
         }
 
@@ -434,6 +444,30 @@ namespace Meridian.ViewModel
             }
         }
 
+        public bool EnableDiscordRpc
+        {
+            get { return _enableDiscordRpc; }
+            set
+            {
+                if (Set(ref _enableDiscordRpc, value))
+                {
+                    CanSave = true;
+                }
+            }
+        }
+
+        public string DiscordClientId
+        {
+            get { return _discordClientId; }
+            set
+            {
+                if (Set(ref _discordClientId, value))
+                {
+                    CanSave = true;
+                }
+            }
+        }
+
         public SettingsViewModel()
         {
             InitializeCommands();
@@ -455,6 +489,8 @@ namespace Meridian.ViewModel
             _remotePlayPort = Domain.Settings.Instance.RemotePlayPort.ToString();
             _useHttps = Domain.Settings.Instance.UseHttps;
             _instanceAddress = OpenVkUrlHelper.NormalizeInstanceUrl(Domain.Settings.Instance.InstanceAddress);
+            _enableDiscordRpc = Domain.Settings.Instance.EnableDiscordRpc;
+            _discordClientId = Domain.Settings.Instance.DiscordClientId ?? string.Empty;
 
             if (string.IsNullOrEmpty(Domain.Settings.Instance.RemotePlayAddress))
             {
@@ -632,6 +668,21 @@ namespace Meridian.ViewModel
 
             SignOutLastFmCommand = new RelayCommand(AccountManager.LogoutLastFm);
 
+            CheckUpdatesCommand = new RelayCommand(async () =>
+            {
+                await ViewModelLocator.UpdateService.CheckUpdatesAsync(autoDownload: false, notifyIfAvailable: false);
+            });
+
+            DownloadUpdateCommand = new RelayCommand(async () =>
+            {
+                await ViewModelLocator.UpdateService.DownloadAndStageUpdateAsync();
+            });
+
+            OpenReleasePageCommand = new RelayCommand(() =>
+            {
+                ViewModelLocator.UpdateService.OpenReleasePage();
+            });
+
             ClearCacheCommand = new RelayCommand(async () =>
             {
                 DataService.ClearArtworkCache();
@@ -729,6 +780,9 @@ namespace Meridian.ViewModel
             Domain.Settings.Instance.MediaEngine = SelectedEngine.Engine;
 
             Domain.Settings.Instance.UseHttps = UseHttps;
+            Domain.Settings.Instance.EnableDiscordRpc = EnableDiscordRpc;
+            Domain.Settings.Instance.DiscordClientId = (DiscordClientId ?? string.Empty).Trim();
+            ViewModelLocator.Main.UpdateDiscordPresence();
 
             var previousInstance = OpenVkUrlHelper.NormalizeInstanceUrl(Domain.Settings.Instance.InstanceAddress);
             var newInstance = OpenVkUrlHelper.NormalizeInstanceUrl(InstanceAddress);

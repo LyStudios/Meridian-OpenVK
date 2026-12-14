@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows;
+using System.Windows.Shell;
 using Meridian.Controls;
 
 namespace Meridian.Services
@@ -30,6 +31,23 @@ namespace Meridian.Services
             RunOnUi(() => _control.Status = message);
         }
 
+        private static void UpdateTaskbarProgress(TaskbarItemProgressState state, double progressValue = 0)
+        {
+            try
+            {
+                var taskbar = Application.Current?.MainWindow?.TaskbarItemInfo;
+                if (taskbar == null)
+                    return;
+
+                taskbar.ProgressState = state;
+                taskbar.ProgressValue = Math.Max(0.0, Math.Min(1.0, progressValue));
+            }
+            catch
+            {
+                // Ignore taskbar progress failures on unsupported shells
+            }
+        }
+
         public static void NotifyProgressStarted(string message = null)
         {
             RunOnUi(() =>
@@ -38,6 +56,8 @@ namespace Meridian.Services
 
                 if (!string.IsNullOrEmpty(message))
                     _control.Status = message;
+
+                UpdateTaskbarProgress(TaskbarItemProgressState.Indeterminate);
             });
         }
 
@@ -49,6 +69,8 @@ namespace Meridian.Services
 
                 if (!string.IsNullOrEmpty(message))
                     _control.Status = message;
+
+                UpdateTaskbarProgress(TaskbarItemProgressState.Normal, _control.Progress / 100.0);
             });
         }
 
@@ -56,10 +78,13 @@ namespace Meridian.Services
         {
             RunOnUi(() =>
             {
-                _control.Progress = Math.Max(0, Math.Min(100, progress));
+                var clamped = Math.Max(0, Math.Min(100, progress));
+                _control.Progress = clamped;
 
                 if (!string.IsNullOrEmpty(message))
                     _control.Status = message;
+
+                UpdateTaskbarProgress(TaskbarItemProgressState.Normal, clamped / 100.0);
             });
         }
 
@@ -71,6 +96,8 @@ namespace Meridian.Services
 
                 if (!string.IsNullOrEmpty(message))
                     _control.Status = message;
+
+                UpdateTaskbarProgress(TaskbarItemProgressState.None, 0);
             });
         }
     }

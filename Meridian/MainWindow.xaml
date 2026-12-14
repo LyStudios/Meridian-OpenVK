@@ -73,18 +73,21 @@
             </Setter>
         </Style>
     </Window.Style>
-    <!--<Window.TaskbarItemInfo>
+    <Window.TaskbarItemInfo>
         <TaskbarItemInfo x:Name="Taskbar">
             <TaskbarItemInfo.ThumbButtonInfos>
-                <ThumbButtonInfo ImageSource="/Meridian;component/Resources/Images/prev_thumb.png" 
+                <ThumbButtonInfo ImageSource="/Meridian;component/Resources/Images/prev_thumb.png"
+                                 Description="{x:Static localization:MainResources.TaskbarPrev}"
                                  Command="{Binding Main.PrevAudioCommand, Source={StaticResource Locator}}"/>
                 <ThumbButtonInfo ImageSource="{Binding Main.IsPlaying, Source={StaticResource Locator}, Converter={StaticResource PlayIconConverter}}"
+                                 Description="{x:Static localization:MainResources.TaskbarPlayPause}"
                                  Command="{Binding Main.PlayPauseCommand, Source={StaticResource Locator}}"/>
                 <ThumbButtonInfo ImageSource="/Meridian;component/Resources/Images/next_thumb.png"
+                                 Description="{x:Static localization:MainResources.TaskbarNext}"
                                  Command="{Binding Main.NextAudioCommand, Source={StaticResource Locator}}"/>
             </TaskbarItemInfo.ThumbButtonInfos>
         </TaskbarItemInfo>
-    </Window.TaskbarItemInfo>-->
+    </Window.TaskbarItemInfo>
     <Window.InputBindings>
         <KeyBinding Gesture="CTRL+F" Command="{Binding ShowLocalSearchCommand}" />
     </Window.InputBindings>

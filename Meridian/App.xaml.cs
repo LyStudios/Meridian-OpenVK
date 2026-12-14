@@ -99,12 +99,18 @@ namespace Meridian
                 AddTrayIcon();
 
             AudioService.Load();
+
+            if (Settings.Instance.CheckForUpdates)
+            {
+                _ = ViewModelLocator.UpdateService.CheckUpdatesAsync(autoDownload: false, notifyIfAvailable: true);
+            }
         }
 
         private void App_OnExit(object sender, ExitEventArgs e)
         {
             RemoveTrayIcon();
 
+            ViewModelLocator.DiscordRpc.Dispose();
             AudioService.Save();
             AudioService.Dispose();
         }

@@ -31,13 +31,125 @@
         <converters:AudioTemplateSelector x:Key="NowPlayingAudioTemplateSelector" 
                                           AudioTemplate="{StaticResource NowPlayingAudioItemTemplate}"
                                           LocalAudioTemplate="{StaticResource NowPlayingLocalAudioItemTemplate}"/>
+
+        <Style x:Key="MetroLyricLineButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="LineRoot" Background="Transparent" Padding="0,9,24,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Rectangle x:Name="ActiveBar" Width="3" VerticalAlignment="Stretch" Margin="0,3,0,3"
+                                           Fill="{DynamicResource AccentBrush}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Rectangle.RenderTransform>
+                                        <ScaleTransform x:Name="BarScale" ScaleY="0.05"/>
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                                <TextBlock x:Name="LineText" Grid.Column="1" Margin="14,0,0,0"
+                                           Text="{Binding Text}"
+                                           TextWrapping="Wrap"
+                                           FontFamily="Segoe UI SemiLight"
+                                           FontSize="19"
+                                           LineHeight="29"
+                                           RenderTransformOrigin="0,0.5"
+                                           Foreground="{DynamicResource ForegroundBrush}"
+                                           Opacity="0.62">
+                                    <TextBlock.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="LineScale" ScaleX="1" ScaleY="1"/>
+                                            <TranslateTransform x:Name="LineTranslate" X="0"/>
+                                        </TransformGroup>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsPast}" Value="True">
+                                <Setter TargetName="LineText" Property="Opacity" Value="0.32"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="LineText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="LineText" Property="FontFamily" Value="Segoe UI"/>
+                                <Setter TargetName="LineText" Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="LineText" Property="Opacity" Value="1"/>
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.38">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.38">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineTranslate" Storyboard.TargetProperty="X" To="8" Duration="0:0:0.38">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.34">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActiveBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.24"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.30">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.30">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineTranslate" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.30">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleY" To="0.05" Duration="0:0:0.26">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActiveBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LineText" Property="Opacity" Value="0.95"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
     
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition />
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid Height="220" Background="#202124">
             <Grid.ColumnDefinitions>
@@ -79,32 +191,117 @@
                 <ToggleButton Grid.Column="1" x:Name="HeaderButton" Style="{StaticResource HeaderButtonStyle}" Foreground="White" FontSize="18">
                     <TextBlock Text="{x:Static localization:MainResources.MainMenuNowPlaying}" Margin="0,0,0,-3"/>
                 </ToggleButton>
-                <!--<StackPanel Margin="0,24,24,-30">
-                    <ToggleButton x:Name="HeaderButton" Style="{StaticResource HeaderButtonStyle}" Foreground="White" FontSize="16">
-                        <TextBlock Margin="0,0,7,0" Text="{Binding Main.CurrentAudio.Artist, Source={StaticResource Locator}}" Foreground="White" FontSize="54" FontWeight="Regular" TextTrimming="CharacterEllipsis"/>
-                    </ToggleButton>
-                    <TextBlock Text="{Binding Main.CurrentAudio.Title, Source={StaticResource Locator}}" Foreground="White" FontSize="18" TextTrimming="CharacterEllipsis" Margin="26,-20,0,0"/>
-                </StackPanel>-->
             </Grid>
 
-            <StackPanel Margin="24,0,24,20" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+            <StackPanel x:Name="NowPlayingTrackHeader" Margin="24,0,24,20" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                <StackPanel.RenderTransform>
+                    <TranslateTransform />
+                </StackPanel.RenderTransform>
                 <TextBlock Text="{Binding Main.CurrentAudio.Artist, Source={StaticResource Locator}}" Foreground="White" FontSize="36" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding Main.CurrentAudio.Title, Source={StaticResource Locator}}" Foreground="White" FontSize="20" TextTrimming="CharacterEllipsis"  Margin="0,-7,0,0"/>
+                <TextBlock Text="{Binding Main.CurrentAudio.Title, Source={StaticResource Locator}}" Foreground="White" FontSize="20" TextTrimming="CharacterEllipsis" Margin="0,-7,0,0"/>
             </StackPanel>
-
         </Grid>
-        <Rectangle Height="1" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Fill="{DynamicResource ForegroundBrush}" SnapsToDevicePixels="True" Margin="0,0,0,0" Opacity="0.15"/>
 
-        <ListBox Grid.Row="2" x:Name="AudioList" Margin="0,0,0,0"
-                 ItemsSource="{Binding Source={StaticResource TracksCollection}}" 
-                 Style="{StaticResource CommonListBoxStyle}" VirtualizingStackPanel.ScrollUnit="Pixel" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 ItemContainerStyle="{StaticResource AudioListBoxItemStyle}"
-                 ItemTemplateSelector="{StaticResource NowPlayingAudioTemplateSelector}"
-                 dragDrop:DragDrop.IsDragSource="True" dragDrop:DragDrop.IsDropTarget="True" dragDrop:DragDrop.DragHandler="{Binding}">
-            <i:Interaction.Behaviors>
-                <behaviours:AutoScrollToCurrentItemBehaviour />
-            </i:Interaction.Behaviors>
-        </ListBox>
+        <TabControl Grid.Row="1" Margin="0,12,0,0"
+                    Style="{StaticResource CommonTabControlStyle}"
+                    ItemContainerStyle="{StaticResource CommonTabItemStyle}"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <!-- Queue Tab -->
+            <TabItem Header="{x:Static localization:MainResources.NowPlayingQueueTab}">
+                <ListBox x:Name="AudioList" Margin="0,0,0,0"
+                         ItemsSource="{Binding Source={StaticResource TracksCollection}}" 
+                         Style="{StaticResource CommonListBoxStyle}" VirtualizingStackPanel.ScrollUnit="Pixel" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource AudioListBoxItemStyle}"
+                         ItemTemplateSelector="{StaticResource NowPlayingAudioTemplateSelector}"
+                         dragDrop:DragDrop.IsDragSource="True" dragDrop:DragDrop.IsDropTarget="True" dragDrop:DragDrop.DragHandler="{Binding}">
+                    <i:Interaction.Behaviors>
+                        <behaviours:AutoScrollToCurrentItemBehaviour />
+                    </i:Interaction.Behaviors>
+                </ListBox>
+            </TabItem>
+
+            <!-- Synced Lyrics Tab (Metro Karaoke) -->
+            <TabItem Header="{x:Static localization:MainResources.NowPlayingLyricsTab}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Loading indicator -->
+                    <ProgressBar Style="{StaticResource CommonProgressBarStyle}" IsIndeterminate="True" Width="180"
+                                 VerticalAlignment="Center" HorizontalAlignment="Center"
+                                 Visibility="{Binding IsLyricsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                    <!-- Synced karaoke lines -->
+                    <ScrollViewer x:Name="LyricsScrollViewer"
+                                  Visibility="{Binding IsSyncedLyrics, Converter={StaticResource BoolToVisibilityConverter}}"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  PreviewMouseWheel="LyricsScrollViewer_OnUserScroll"
+                                  PreviewTouchDown="LyricsScrollViewer_OnUserScroll">
+                        <ItemsControl x:Name="SyncedLyricsItemsControl"
+                                      ItemsSource="{Binding SyncedLyrics}"
+                                      Margin="24,24,24,140"
+                                      MaxWidth="760"
+                                      HorizontalAlignment="Left">
+                            <ItemsControl.RenderTransform>
+                                <TranslateTransform />
+                            </ItemsControl.RenderTransform>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource MetroLyricLineButtonStyle}"
+                                            Command="{Binding DataContext.SeekToLyricCommand, ElementName=pageRoot}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Unsynced plain lyrics fallback -->
+                    <ScrollViewer x:Name="PlainLyricsScrollViewer" Visibility="{Binding IsPlainLyrics, Converter={StaticResource BoolToVisibilityConverter}}"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="28,20,28,28">
+                        <ScrollViewer.RenderTransform>
+                            <TranslateTransform />
+                        </ScrollViewer.RenderTransform>
+                        <TextBox Text="{Binding PlainLyrics, Mode=OneWay}"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                 BorderThickness="0" Background="Transparent"
+                                 FontFamily="Segoe UI SemiLight" FontSize="17"
+                                 MaxWidth="720" HorizontalAlignment="Left"
+                                 Foreground="{DynamicResource ForegroundBrush}"/>
+                    </ScrollViewer>
+
+                    <!-- Empty / Instrumental state -->
+                    <TextBlock Text="{Binding LyricsStatusText}"
+                               Visibility="{Binding IsLyricsEmpty, Converter={StaticResource BoolToVisibilityConverter}}"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"
+                               FontFamily="Segoe UI Light" FontSize="20" Opacity="0.5"
+                               Foreground="{DynamicResource ForegroundBrush}"/>
+
+                    <!-- Metro footer bar -->
+                    <Grid Grid.Row="1" Margin="28,6,24,10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding LyricsSourceText}" FontSize="11" Opacity="0.45"
+                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="  ·  " FontSize="11" Opacity="0.35"
+                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
+                                       Visibility="{Binding IsSyncedLyrics, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            <TextBlock Text="{x:Static localization:MainResources.LyricsClickToSeekHint}" FontSize="11" Opacity="0.45"
+                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
+                                       Visibility="{Binding IsSyncedLyrics, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                        <Button Content="{x:Static localization:MainResources.HeaderMenuRefresh}"
+                                Command="{Binding RefreshLyricsCommand}"
+                                Style="{StaticResource CommonButtonStyle}"
+                                FontSize="11" Padding="12,2" HorizontalAlignment="Right" Opacity="0.75"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
 
         <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="10" DataContext="{Binding Main, Source={StaticResource Locator}}">
             <Button Style="{StaticResource MiniModeButtonStyle}" Margin="0,0,20,0" SnapsToDevicePixels="True" Command="{Binding SwitchUIModeCommand}"
@@ -115,6 +312,6 @@
             <Button Style="{StaticResource CloseButtonStyle}" SnapsToDevicePixels="True" Command="{Binding CloseWindowCommand}" ToolTip="{x:Static localization:MainResources.Close}" Foreground="White"/>
         </StackPanel>
 
-        <controls:LocalSearchControl x:Name="LocalSearchBox" Grid.ColumnSpan="2" Grid.Row="1" Grid.RowSpan="2" Source="{StaticResource TracksCollection}" Margin="0,1,0,0"/>
+        <controls:LocalSearchControl x:Name="LocalSearchBox" Grid.Row="1" Source="{StaticResource TracksCollection}" Margin="0,34,0,0"/>
     </Grid>
 </Page>

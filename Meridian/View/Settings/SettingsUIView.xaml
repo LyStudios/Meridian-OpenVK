@@ -141,6 +141,14 @@
                 <TextBlock Text="{x:Static localization:MainResources.SettingsInstanceAddress}" FontSize="12" Opacity="0.7" Foreground="{DynamicResource ForegroundBrush}" Margin="0,15,0,0"/>
                 <TextBox Width="260" Style="{StaticResource CommonTextBoxStyle}" Margin="0,3,0,0" HorizontalAlignment="Left"
                          Text="{Binding InstanceAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Text="{x:Static localization:MainResources.SettingsDiscordTitle}" FontSize="12" Opacity="0.7" Foreground="{DynamicResource ForegroundBrush}" Margin="0,15,0,0"/>
+                <CheckBox Foreground="{DynamicResource ForegroundBrush}" Content="{x:Static localization:MainResources.SettingsDiscordEnable}" Margin="0,5,0,0" Style="{StaticResource CommonCheckBoxStyle}" IsChecked="{Binding EnableDiscordRpc, Mode=TwoWay}"/>
+                <TextBlock Text="{x:Static localization:MainResources.SettingsDiscordClientId}" FontSize="12" Opacity="0.7" Foreground="{DynamicResource ForegroundBrush}" Margin="0,8,0,0"/>
+                <TextBox Width="260" Style="{StaticResource CommonTextBoxStyle}" Margin="0,3,0,0" HorizontalAlignment="Left"
+                         IsEnabled="{Binding EnableDiscordRpc}"
+                         Text="{Binding DiscordClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="{x:Static localization:MainResources.SettingsDiscordClientIdHint}" FontSize="11" Opacity="0.55" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" MaxWidth="360" Margin="0,4,0,0"/>
             </StackPanel>
         </ScrollViewer>
         

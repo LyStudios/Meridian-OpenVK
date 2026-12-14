@@ -5,26 +5,172 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:localization="clr-namespace:Meridian.Resources.Localization"
              mc:Ignorable="d" 
-             d:DesignHeight="300" d:DesignWidth="600"
-             Background="{DynamicResource MainBackgroundBrush}" VerticalAlignment="Center">
-    <Grid Margin="0,5,0,5" HorizontalAlignment="Center" Width="400" MaxHeight="500">
+             x:Name="flyoutRoot"
+             d:DesignHeight="460" d:DesignWidth="520"
+             Background="{DynamicResource MainBackgroundBrush}" VerticalAlignment="Center"
+             Unloaded="LyricsView_OnUnloaded">
+    <UserControl.Resources>
+        <Style x:Key="FlyoutLyricLineButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="0,6,10,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Rectangle x:Name="ActiveBar" Width="3" VerticalAlignment="Stretch" Margin="0,2,0,2"
+                                           Fill="{DynamicResource AccentBrush}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Rectangle.RenderTransform>
+                                        <ScaleTransform x:Name="BarScale" ScaleY="0.05"/>
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                                <TextBlock x:Name="LineText" Grid.Column="1" Margin="10,0,0,0"
+                                           Text="{Binding Text}"
+                                           TextWrapping="Wrap"
+                                           FontFamily="Segoe UI SemiLight"
+                                           FontSize="16"
+                                           LineHeight="24"
+                                           RenderTransformOrigin="0,0.5"
+                                           Foreground="{DynamicResource ForegroundBrush}"
+                                           Opacity="0.68">
+                                    <TextBlock.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="LineScale" ScaleX="1" ScaleY="1"/>
+                                            <TranslateTransform x:Name="LineTranslate" X="0"/>
+                                        </TransformGroup>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsPast}" Value="True">
+                                <Setter TargetName="LineText" Property="Opacity" Value="0.34"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="LineText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="LineText" Property="FontFamily" Value="Segoe UI"/>
+                                <Setter TargetName="LineText" Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="LineText" Property="Opacity" Value="1"/>
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX" To="1.06" Duration="0:0:0.35">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleY" To="1.06" Duration="0:0:0.35">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineTranslate" Storyboard.TargetProperty="X" To="6" Duration="0:0:0.35">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.32">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActiveBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LineTranslate" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="BarScale" Storyboard.TargetProperty="ScaleY" To="0.05" Duration="0:0:0.24">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActiveBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.20"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LineText" Property="Opacity" Value="0.95"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20,10,20,10" HorizontalAlignment="Center" Width="480" Height="520">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition />
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel>
-            <TextBlock Text="{Binding Track.Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="24" Margin="0,10,0,0" FontFamily="Segoe UI SemiLight"/>
-            <TextBlock Text="{Binding Track.Artist}" Foreground="{DynamicResource ForegroundBrush}" FontSize="14" Margin="0,-2,0,0" Opacity="0.6"/>
+            <TextBlock Text="{Binding Track.Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="24" Margin="0,6,0,0" FontFamily="Segoe UI SemiLight" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Track.Artist}" Foreground="{DynamicResource ForegroundBrush}" FontSize="14" Margin="0,-2,0,6" Opacity="0.6" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <ScrollViewer Grid.Row="1" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}" Margin="0,10,0,10">
+
+        <!-- Synced lyrics -->
+        <ScrollViewer x:Name="FlyoutLyricsScrollViewer" Grid.Row="1" Margin="0,8,0,10"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      PreviewMouseWheel="FlyoutLyricsScrollViewer_OnUserScroll"
+                      Visibility="{Binding IsSyncedLyrics, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ItemsControl x:Name="FlyoutSyncedItemsControl" ItemsSource="{Binding SyncedLyrics}" Margin="0,8,0,80">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource FlyoutLyricLineButtonStyle}"
+                                Command="{Binding DataContext.SeekToLyricCommand, ElementName=flyoutRoot}"
+                                CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Plain lyrics fallback -->
+        <ScrollViewer Grid.Row="1" Margin="0,8,0,10"
+                      Visibility="{Binding IsPlainLyrics, Converter={StaticResource BoolToVisibilityConverter}}">
             <TextBox AcceptsReturn="True" Text="{Binding Lyrics}" TextWrapping="Wrap" BorderThickness="0" Padding="0,0,5,0" Margin="-4,0,0,0" IsReadOnly="True" IsReadOnlyCaretVisible="False"
                      IsInactiveSelectionHighlightEnabled="True" Foreground="{DynamicResource ForegroundBrush}"
                      Style="{StaticResource CommonTextBoxStyle}"/>
         </ScrollViewer>
 
-        <ProgressBar Style="{StaticResource CommonProgressBarStyle}" IsIndeterminate="{Binding IsWorking}" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibilityConverter}}" Grid.Row="1"/>
+        <!-- Empty / Instrumental -->
+        <TextBlock Grid.Row="1" Text="{Binding StatusText}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                   FontFamily="Segoe UI Light" FontSize="18" Opacity="0.5" Foreground="{DynamicResource ForegroundBrush}"
+                   Visibility="{Binding IsLyricsEmpty, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-        <Button Grid.Row="2" Style="{StaticResource HighlightedButtonStyle}" Content="{x:Static localization:MainResources.Close}" HorizontalAlignment="Right" Margin="0,0,0,10" Click="ButtonBase_OnClick"/>
+        <ProgressBar Style="{StaticResource CommonProgressBarStyle}" IsIndeterminate="{Binding IsWorking}"
+                     Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibilityConverter}}" Grid.Row="1" Width="180"/>
+
+        <Grid Grid.Row="2" Margin="0,4,0,6">
+            <TextBlock Text="{Binding SourceText}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                       FontSize="11" Opacity="0.45" Foreground="{DynamicResource ForegroundBrush}"/>
+            <Button Style="{StaticResource HighlightedButtonStyle}" Content="{x:Static localization:MainResources.Close}" HorizontalAlignment="Right" Click="ButtonBase_OnClick"/>
+        </Grid>
     </Grid>
 </UserControl>

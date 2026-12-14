@@ -148,6 +148,7 @@ namespace Meridian.Services.Media.Core
             }
 
             _initialized = false;
+            _initSourceEvent.Reset();
 
             if (_source == null)
                 return;
@@ -156,9 +157,11 @@ namespace Meridian.Services.Media.Core
             {
                 try
                 {
-                    _outputStream = new MediaFoundationReader(_source.OriginalString);
+                    var mediaLocation = _source.IsFile ? _source.LocalPath : _source.OriginalString;
+                    _outputStream = new MediaFoundationReader(mediaLocation);
                     _volumeStream = new WaveChannel32(_outputStream, (float)Volume, 0);
                     _volumeStream.PadWithZeroes = false;
+                    _wavePlayer.PlaybackStopped -= _wavePlayer_PlaybackStopped;
                     _wavePlayer.Init(_volumeStream);
                     _wavePlayer.PlaybackStopped += _wavePlayer_PlaybackStopped;
                     _duration = _outputStream.TotalTime;
@@ -170,6 +173,7 @@ namespace Meridian.Services.Media.Core
                 }
                 catch (Exception ex)
                 {
+                    _initSourceEvent.Set();
                     if (MediaFailed != null)
                         MediaFailed(this, ex);
                 }

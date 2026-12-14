@@ -4,6 +4,7 @@ using LastFmLib;
 using Meridian.Domain;
 using Meridian.Helpers;
 using Meridian.Services;
+using Meridian.Services.Discord;
 using Meridian.ViewModel.Main;
 using OpenVkNetApi;
 
@@ -18,6 +19,7 @@ namespace Meridian.ViewModel
         private static readonly LastFm _lastFm = new LastFm("a012acc1e5f8a61bc7e58238ce3021d8", "86776d4f43a72633fb37fb28713a7798");
         private static readonly Deezer _deezer = new Deezer("229622", "da90d8606bf99c8e1b403a80e03aefa3");
         private static readonly UpdateService _updateService = new UpdateService();
+        private static readonly DiscordRpcService _discordRpcService = new DiscordRpcService();
 
         public static MainViewModel Main
         {
@@ -47,6 +49,11 @@ namespace Meridian.ViewModel
         public static UpdateService UpdateService
         {
             get { return _updateService; }
+        }
+
+        public static DiscordRpcService DiscordRpc
+        {
+            get { return _discordRpcService; }
         }
 
         public static void ConfigureInstance(string instanceUrl)

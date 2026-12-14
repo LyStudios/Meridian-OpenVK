@@ -1313,7 +1313,8 @@ namespace Meridian.Services
             IProgress<int> progress = null,
             CancellationToken token = default(CancellationToken),
             string albumTitle = null,
-            uint trackNumber = 0)
+            uint trackNumber = 0,
+            byte[] preloadedCoverBytes = null)
         {
             if (audio == null || string.IsNullOrWhiteSpace(destinationPath))
                 return false;
@@ -1373,40 +1374,16 @@ namespace Meridian.Services
 
                 File.Move(tempPath, destinationPath);
 
-                // Best-effort ID3 tag population if missing
-                try
-                {
-                    using (var tagFile = TagLib.File.Create(destinationPath))
-                    {
-                        bool changed = false;
-                        if (string.IsNullOrWhiteSpace(tagFile.Tag.Title) && !string.IsNullOrWhiteSpace(audio.Title))
-                        {
-                            tagFile.Tag.Title = audio.Title;
-                            changed = true;
-                        }
-                        if ((tagFile.Tag.Performers == null || tagFile.Tag.Performers.Length == 0) && !string.IsNullOrWhiteSpace(audio.Artist))
-                        {
-                            tagFile.Tag.Performers = new[] { audio.Artist };
-                            changed = true;
-                        }
-                        if (!string.IsNullOrWhiteSpace(albumTitle) && string.IsNullOrWhiteSpace(tagFile.Tag.Album))
-                        {
-                            tagFile.Tag.Album = albumTitle;
-                            changed = true;
-                        }
-                        if (trackNumber > 0 && tagFile.Tag.Track == 0)
-                        {
-                            tagFile.Tag.Track = trackNumber;
-                            changed = true;
-                        }
-                        if (changed)
-                            tagFile.Save();
-                    }
-                }
-                catch
-                {
-                    // Tagging is optional and should never fail the download
-                }
+                // Best-effort ID3 tag + cover art population
+                await AudioTagHelper.ApplyTagsAndCoverAsync(
+                    destinationPath,
+                    audio,
+                    albumTitle,
+                    trackNumber,
+                    preloadedCoverBytes,
+                    token).ConfigureAwait(false);
+
+                AudioOfflineCacheService.RegisterDownload(audio, destinationPath);
 
                 progress?.Report(100);
                 return true;

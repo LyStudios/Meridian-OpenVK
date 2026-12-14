@@ -13,6 +13,7 @@ namespace Meridian.Services.Media.Core
     public class UwpMediaPlayer : MediaPlayerBase
     {
         private MediaPlayer _mediaPlayer;
+        private Uri _source;
 
         private bool IsPlaying => 
             _mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
@@ -39,10 +40,14 @@ namespace Meridian.Services.Media.Core
         public override Uri Source
         {
             get
-            { 
-                return _mediaPlayer.Source as Uri;
+            {
+                return _source;
             }
-            set { _mediaPlayer.Source = MediaSource.CreateFromUri(value); }
+            set
+            {
+                _source = value;
+                _mediaPlayer.Source = value != null ? MediaSource.CreateFromUri(value) : null;
+            }
         }
 
         public override double Volume
@@ -71,6 +76,7 @@ namespace Meridian.Services.Media.Core
 
         public override void Stop()
         {
+            _source = null;
             _mediaPlayer.Source = null;
         }
 

@@ -2264,5 +2264,119 @@ namespace Meridian.Resources.Localization {
                 return ResourceManager.GetString("NotificationDownloadNothing", resourceCulture);
             }
         }
+
+        public static string SettingsDiscordTitle {
+            get {
+                return ResourceManager.GetString("SettingsDiscordTitle", resourceCulture);
+            }
+        }
+
+        public static string SettingsDiscordEnable {
+            get {
+                return ResourceManager.GetString("SettingsDiscordEnable", resourceCulture);
+            }
+        }
+
+        public static string SettingsDiscordClientId {
+            get {
+                return ResourceManager.GetString("SettingsDiscordClientId", resourceCulture);
+            }
+        }
+
+        public static string SettingsDiscordClientIdHint {
+            get {
+                return ResourceManager.GetString("SettingsDiscordClientIdHint", resourceCulture);
+            }
+        }
+
+        public static string SettingsUpdatesUpToDate {
+            get {
+                return ResourceManager.GetString("SettingsUpdatesUpToDate", resourceCulture);
+            }
+        }
+
+        public static string SettingsUpdatesAvailable {
+            get {
+                return ResourceManager.GetString("SettingsUpdatesAvailable", resourceCulture);
+            }
+        }
+
+        public static string SettingsUpdatesDownload {
+            get {
+                return ResourceManager.GetString("SettingsUpdatesDownload", resourceCulture);
+            }
+        }
+
+        public static string SettingsUpdatesOpenRelease {
+            get {
+                return ResourceManager.GetString("SettingsUpdatesOpenRelease", resourceCulture);
+            }
+        }
+
+        public static string SettingsUpdatesFailed {
+            get {
+                return ResourceManager.GetString("SettingsUpdatesFailed", resourceCulture);
+            }
+        }
+
+        public static string NotificationUpdateAvailable {
+            get {
+                return ResourceManager.GetString("NotificationUpdateAvailable", resourceCulture);
+            }
+        }
+
+        public static string TaskbarPrev {
+            get {
+                return ResourceManager.GetString("TaskbarPrev", resourceCulture);
+            }
+        }
+
+        public static string TaskbarPlayPause {
+            get {
+                return ResourceManager.GetString("TaskbarPlayPause", resourceCulture);
+            }
+        }
+
+        public static string TaskbarNext {
+            get {
+                return ResourceManager.GetString("TaskbarNext", resourceCulture);
+            }
+        }
+
+        public static string NowPlayingQueueTab {
+            get {
+                return ResourceManager.GetString("NowPlayingQueueTab", resourceCulture);
+            }
+        }
+
+        public static string NowPlayingLyricsTab {
+            get {
+                return ResourceManager.GetString("NowPlayingLyricsTab", resourceCulture);
+            }
+        }
+
+        public static string LyricsNotFound {
+            get {
+                return ResourceManager.GetString("LyricsNotFound", resourceCulture);
+            }
+        }
+
+        public static string LyricsInstrumental {
+            get {
+                return ResourceManager.GetString("LyricsInstrumental", resourceCulture);
+            }
+        }
+
+        public static string LyricsSourceSynced {
+            get {
+                return ResourceManager.GetString("LyricsSourceSynced", resourceCulture);
+            }
+        }
+
+        public static string LyricsClickToSeekHint {
+            get {
+                return ResourceManager.GetString("LyricsClickToSeekHint", resourceCulture);
+            }
+        }
     }
 }

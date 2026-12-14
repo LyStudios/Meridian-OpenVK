@@ -9,6 +9,7 @@ using Meridian.Helpers;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
+using Meridian.Services.Discord;
 using Meridian.Services.Media.Core;
 using Meridian.View.Flyouts;
 using Newtonsoft.Json;
@@ -96,6 +97,10 @@ namespace Meridian.Domain
 
         public bool UseHttps { get; set; }
 
+        public bool EnableDiscordRpc { get; set; }
+
+        public string DiscordClientId { get; set; }
+
         #region Window settings
 
         public double Width { get; set; }
@@ -149,7 +154,7 @@ namespace Meridian.Domain
 
             Volume = 0.5f;
 
-            CheckForUpdates = false;
+            CheckForUpdates = true;
 
             AccentColor = "Blue";
             Theme = "Light";
@@ -183,6 +188,8 @@ namespace Meridian.Domain
 
             UseHttps = true;
             InstanceAddress = OpenVkUrlHelper.DefaultInstanceUrl;
+            EnableDiscordRpc = true;
+            DiscordClientId = DiscordRpcService.DefaultClientId;
         }
 
         public static void Load()
@@ -210,6 +217,8 @@ namespace Meridian.Domain
                     return;
 
                 settings.InstanceAddress = OpenVkUrlHelper.NormalizeInstanceUrl(settings.InstanceAddress);
+                if (string.IsNullOrWhiteSpace(settings.DiscordClientId))
+                    settings.DiscordClientId = DiscordRpcService.DefaultClientId;
                 if (settings.Accounts == null)
                     settings.Accounts = new List<Account>();
                 if (settings.FeedSocieties == null)

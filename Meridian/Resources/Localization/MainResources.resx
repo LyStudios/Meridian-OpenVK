@@ -852,4 +852,61 @@
   <data name="NotificationDownloadNothing" xml:space="preserve">
     <value>No tracks to download</value>
   </data>
+  <data name="SettingsDiscordTitle" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="SettingsDiscordEnable" xml:space="preserve">
+    <value>Show current track in Discord</value>
+  </data>
+  <data name="SettingsDiscordClientId" xml:space="preserve">
+    <value>Discord Application ID</value>
+  </data>
+  <data name="SettingsDiscordClientIdHint" xml:space="preserve">
+    <value>Create an app at discord.com/developers/applications and paste its Application ID here.</value>
+  </data>
+  <data name="SettingsUpdatesUpToDate" xml:space="preserve">
+    <value>You have the latest version.</value>
+  </data>
+  <data name="SettingsUpdatesAvailable" xml:space="preserve">
+    <value>Update available: {0}</value>
+  </data>
+  <data name="SettingsUpdatesDownload" xml:space="preserve">
+    <value>Download and install</value>
+  </data>
+  <data name="SettingsUpdatesOpenRelease" xml:space="preserve">
+    <value>Open on GitHub</value>
+  </data>
+  <data name="SettingsUpdatesFailed" xml:space="preserve">
+    <value>Unable to check or download updates.</value>
+  </data>
+  <data name="NotificationUpdateAvailable" xml:space="preserve">
+    <value>Update available: {0}</value>
+  </data>
+  <data name="TaskbarPrev" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="TaskbarPlayPause" xml:space="preserve">
+    <value>Play / Pause</value>
+  </data>
+  <data name="TaskbarNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="NowPlayingQueueTab" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="NowPlayingLyricsTab" xml:space="preserve">
+    <value>Lyrics</value>
+  </data>
+  <data name="LyricsNotFound" xml:space="preserve">
+    <value>Lyrics not found for this track</value>
+  </data>
+  <data name="LyricsInstrumental" xml:space="preserve">
+    <value>♪ Instrumental track</value>
+  </data>
+  <data name="LyricsSourceSynced" xml:space="preserve">
+    <value>{0} · Synced</value>
+  </data>
+  <data name="LyricsClickToSeekHint" xml:space="preserve">
+    <value>Click any line to seek</value>
+  </data>
 </root>

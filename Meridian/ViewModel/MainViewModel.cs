@@ -107,7 +107,7 @@ namespace Meridian.ViewModel
 
         public RelayCommand<Audio> DownloadAudioCommand { get; private set; }
 
-        public RelayCommand<VkAudio> ShowLyricsCommand { get; private set; }
+        public RelayCommand<Audio> ShowLyricsCommand { get; private set; }
 
         public RelayCommand<Audio> CopyInfoCommand { get; private set; }
 
@@ -336,6 +336,7 @@ namespace Meridian.ViewModel
             set
             {
                 AudioService.CurrentAudioPosition = TimeSpan.FromSeconds(value);
+                UpdateDiscordPresence();
             }
         }
 
@@ -601,7 +602,8 @@ namespace Meridian.ViewModel
 
             RestartCommand = new RelayCommand(() =>
             {
-                ProcessHelper.RestartApplication();
+                if (!ViewModelLocator.UpdateService.ApplyPendingUpdateAndRestart())
+                    ProcessHelper.RestartApplication();
                 Application.Current.Shutdown();
             });
 
@@ -618,8 +620,11 @@ namespace Meridian.ViewModel
                 flyout.Show();
             });
 
-            ShowLyricsCommand = new RelayCommand<VkAudio>(audio =>
+            ShowLyricsCommand = new RelayCommand<Audio>(audio =>
             {
+                if (audio == null)
+                    return;
+
                 var flyout = new FlyoutControl();
                 flyout.FlyoutContent = new LyricsView(audio);
                 flyout.Show();
@@ -814,9 +819,11 @@ namespace Meridian.ViewModel
             _statusUpdated = false;
             _nowPlayingUpdated = false;
             _scrobbled = false;
+            _currentTrackCoverUri = CurrentAudio?.AlbumCover;
 
             CancelCover();
             GetTrackImage(_coverCancellationToken.Token);
+            UpdateDiscordPresence();
 
             if (Settings.Instance.ShowTrackNotifications && message.OldAudio != null)
                 //disable show on first start by checking for null
@@ -900,6 +907,25 @@ namespace Meridian.ViewModel
         private void OnPlayStateChanged(PlayStateChangedMessage message)
         {
             RaisePropertyChanged("IsPlaying");
+            UpdateDiscordPresence();
+        }
+
+        private Uri _currentTrackCoverUri;
+
+        public void UpdateDiscordPresence()
+        {
+            var audio = CurrentAudio;
+            if (audio == null)
+            {
+                _ = ViewModelLocator.DiscordRpc.ClearPresenceAsync();
+                return;
+            }
+
+            _ = ViewModelLocator.DiscordRpc.UpdatePresenceAsync(
+                audio,
+                IsPlaying,
+                AudioService.CurrentAudioPosition,
+                _currentTrackCoverUri ?? audio.AlbumCover);
         }
 
         public void UpdateCanGoBack()
@@ -1035,6 +1061,9 @@ namespace Meridian.ViewModel
                         TrackImage = null;
                         return;
                     }
+
+                    _currentTrackCoverUri = imageUri;
+                    UpdateDiscordPresence();
 
                     //http://stackoverflow.com/questions/11326528/error-hresult-0x88982f72-when-trying-streaming-image-file
                     var bi = new BitmapImage();
@@ -1238,6 +1267,14 @@ namespace Meridian.ViewModel
                 NotificationService.NotifyProgressStarted(string.Format(MainResources.NotificationDownloadingBatch, 1, total));
                 var usedFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+                byte[] sharedAlbumCoverBytes = null;
+                if (!string.IsNullOrWhiteSpace(albumTag))
+                {
+                    var albumCoverUri = list.FirstOrDefault(t => t.AlbumCover != null)?.AlbumCover;
+                    if (albumCoverUri != null)
+                        sharedAlbumCoverBytes = await AudioTagHelper.TryDownloadCoverBytesAsync(albumCoverUri);
+                }
+
                 for (int i = 0; i < total; i++)
                 {
                     var track = list[i];
@@ -1259,6 +1296,7 @@ namespace Meridian.ViewModel
                     {
                         if (File.Exists(destinationPath) && new FileInfo(destinationPath).Length > 0)
                         {
+                            AudioOfflineCacheService.RegisterDownload(track, destinationPath);
                             succeeded++;
                             continue;
                         }
@@ -1270,7 +1308,7 @@ namespace Meridian.ViewModel
                         });
 
                         uint trackNumber = track.Order > 0 ? (uint)track.Order : 0;
-                        if (await DataService.DownloadAudioAsync(track, destinationPath, progress, default(CancellationToken), albumTag, trackNumber))
+                        if (await DataService.DownloadAudioAsync(track, destinationPath, progress, default(CancellationToken), albumTag, trackNumber, sharedAlbumCoverBytes))
                             succeeded++;
                     }
                     catch (Exception ex)

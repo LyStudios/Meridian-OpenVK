@@ -216,4 +216,28 @@
         </DoubleAnimationUsingKeyFrames>
         <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
     </Storyboard>
+
+    <Storyboard x:Key="LyricsLoadAnim" FillBehavior="Stop">
+        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)">
+            <DiscreteDoubleKeyFrame KeyTime="0" Value="26"/>
+            <EasingDoubleKeyFrame KeyTime="0:0:0.55" Value="0">
+                <EasingDoubleKeyFrame.EasingFunction>
+                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                </EasingDoubleKeyFrame.EasingFunction>
+            </EasingDoubleKeyFrame>
+        </DoubleAnimationUsingKeyFrames>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.24"/>
+    </Storyboard>
+
+    <Storyboard x:Key="TrackHeaderSlideAnim" FillBehavior="Stop">
+        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)">
+            <DiscreteDoubleKeyFrame KeyTime="0" Value="22"/>
+            <EasingDoubleKeyFrame KeyTime="0:0:0.48" Value="0">
+                <EasingDoubleKeyFrame.EasingFunction>
+                    <ExponentialEase EasingMode="EaseOut" Exponent="6"/>
+                </EasingDoubleKeyFrame.EasingFunction>
+            </EasingDoubleKeyFrame>
+        </DoubleAnimationUsingKeyFrames>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22"/>
+    </Storyboard>
 </ResourceDictionary>

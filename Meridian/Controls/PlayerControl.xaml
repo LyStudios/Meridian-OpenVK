@@ -65,7 +65,7 @@
                               Click="MenuItem_OnClick"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuDownload}" Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"
                               Click="MenuItem_OnClick"/>
-                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuLyrics}" IsEnabled="{Binding HasLyrics}" Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"
+                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuLyrics}" Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"
                               Click="MenuItem_OnClick"/>
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"

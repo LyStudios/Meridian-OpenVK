@@ -34,6 +34,8 @@ namespace Meridian.Services
         private static PlayerPlayState _state;
         private static int _playFailsCount;
         private static CancellationTokenSource _cancellationToken = new CancellationTokenSource();
+        private static CancellationTokenSource _preloadCancellationToken = new CancellationTokenSource();
+        private static string _preloadedForTrackKey;
 
         private static MediaPlayerBase MediaPlayer
         {
@@ -215,7 +217,7 @@ namespace Meridian.Services
         static AudioService()
         {
             _positionTimer = new DispatcherTimer();
-            _positionTimer.Interval = TimeSpan.FromMilliseconds(500);
+            _positionTimer.Interval = TimeSpan.FromMilliseconds(200);
             _positionTimer.Tick += PositionTimerTick;
             if (IsPlaying)
                 _positionTimer.Start();
@@ -239,6 +241,35 @@ namespace Meridian.Services
             track.IsPlaying = true;
 
             CurrentAudio = track;
+            _preloadedForTrackKey = null;
+
+            // 1. Offline playback: if this track was previously downloaded, play directly from local file
+            var offlineLocalPath = AudioOfflineCacheService.TryGetDownloadedPath(track);
+            if (!string.IsNullOrEmpty(offlineLocalPath))
+            {
+                if (token.IsCancellationRequested)
+                    return;
+
+                track.IsPlaying = true;
+                MediaPlayer.Source = new Uri(offlineLocalPath);
+                MediaPlayer.Play();
+                State = PlayerPlayState.Playing;
+                return;
+            }
+
+            // 2. Instant playback from rolling next-track preload cache
+            var preloadedPath = AudioOfflineCacheService.TryGetPreloadedPath(track);
+            if (!string.IsNullOrEmpty(preloadedPath))
+            {
+                if (token.IsCancellationRequested)
+                    return;
+
+                track.IsPlaying = true;
+                MediaPlayer.Source = new Uri(preloadedPath);
+                MediaPlayer.Play();
+                State = PlayerPlayState.Playing;
+                return;
+            }
 
             if (track.Source == null)
             {
@@ -302,12 +333,11 @@ namespace Meridian.Services
 
             track.IsPlaying = true;
 
-            //look like MediaElement doen't work with https, temporary hack
             var url = track.Source;
             if (!string.IsNullOrEmpty(url))
             {
-                if (!Settings.Instance.UseHttps)
-                    url = url.Replace("https://", "http://");
+                if (!Settings.Instance.UseHttps && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    url = "http://" + url.Substring("https://".Length);
 
                 MediaPlayer.Source = new Uri(url);
                 MediaPlayer.Play();
@@ -544,7 +574,16 @@ namespace Meridian.Services
         public static void Dispose()
         {
             _positionTimer.Stop();
+            try
+            {
+                _preloadCancellationToken.Cancel();
+            }
+            catch
+            {
+                // Ignore
+            }
             _mediaPlayer?.Dispose();
+            AudioOfflineCacheService.CleanupPreloadCache();
         }
 
         private static void NotifyAudioChanged(Audio oldAudio = null)
@@ -560,10 +599,13 @@ namespace Meridian.Services
         {
             try
             {
-                Messenger.Default.Send(new PlayerPositionChangedMessage() { NewPosition = MediaPlayer.Position });
+                var position = MediaPlayer.Position;
+                Messenger.Default.Send(new PlayerPositionChangedMessage() { NewPosition = position });
+
+                TryTriggerNextTrackPreload(position);
 
                 //possible fix for not switching tracks issue
-                if (MediaPlayer.Position > CurrentAudio.Duration)
+                if (CurrentAudio != null && CurrentAudio.Duration > TimeSpan.Zero && position > CurrentAudio.Duration)
                     MediaPlayerOnMediaEnded(MediaPlayer, EventArgs.Empty);
             }
             catch (Exception ex)
@@ -571,6 +613,67 @@ namespace Meridian.Services
 
                 LoggingService.Log(ex);
             }
+        }
+
+        private static void TryTriggerNextTrackPreload(TimeSpan position)
+        {
+            if (CurrentAudio == null || Repeat || _playlist == null || _playlist.Count < 2)
+                return;
+
+            var duration = MediaPlayer.Duration > TimeSpan.Zero ? MediaPlayer.Duration : CurrentAudio.Duration;
+            if (duration <= TimeSpan.Zero)
+                return;
+
+            var remaining = duration - position;
+            if (remaining > TimeSpan.FromSeconds(15))
+                return;
+
+            var currentKey = AudioOfflineCacheService.GetTrackKey(CurrentAudio) ?? CurrentAudio.Title;
+            if (string.Equals(_preloadedForTrackKey, currentKey, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var nextTrack = PeekNextTrack();
+            if (nextTrack == null || ReferenceEquals(nextTrack, CurrentAudio))
+                return;
+
+            _preloadedForTrackKey = currentKey;
+
+            try
+            {
+                _preloadCancellationToken.Cancel();
+            }
+            catch
+            {
+                // Ignore
+            }
+
+            _preloadCancellationToken = new CancellationTokenSource();
+            var preloadToken = _preloadCancellationToken.Token;
+            _ = AudioOfflineCacheService.PreloadTrackAsync(nextTrack, preloadToken);
+        }
+
+        private static Audio PeekNextTrack()
+        {
+            if (_playlist == null || _playlist.Count == 0)
+                return null;
+
+            int currentIndex = -1;
+            if (_currentAudio != null)
+            {
+                currentIndex = _playlist.IndexOf(_currentAudio);
+                if (currentIndex == -1 && !string.IsNullOrEmpty(_currentAudio.Id))
+                {
+                    var current = _playlist.FirstOrDefault(a => a.Id == _currentAudio.Id);
+                    if (current != null)
+                        currentIndex = _playlist.IndexOf(current);
+                }
+            }
+
+            int nextIndex = currentIndex + 1;
+            if (nextIndex >= _playlist.Count)
+                nextIndex = 0;
+
+            return _playlist[nextIndex];
         }
 
         private static void CancelAsync()

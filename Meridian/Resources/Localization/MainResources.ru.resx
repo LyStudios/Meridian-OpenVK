@@ -846,4 +846,61 @@
   <data name="NotificationDownloadNothing" xml:space="preserve">
     <value>Нет треков для скачивания</value>
   </data>
+  <data name="SettingsDiscordTitle" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="SettingsDiscordEnable" xml:space="preserve">
+    <value>Показывать текущий трек в Discord</value>
+  </data>
+  <data name="SettingsDiscordClientId" xml:space="preserve">
+    <value>Discord Application ID</value>
+  </data>
+  <data name="SettingsDiscordClientIdHint" xml:space="preserve">
+    <value>Создайте приложение на discord.com/developers/applications и вставьте его Application ID.</value>
+  </data>
+  <data name="SettingsUpdatesUpToDate" xml:space="preserve">
+    <value>Установлена последняя версия.</value>
+  </data>
+  <data name="SettingsUpdatesAvailable" xml:space="preserve">
+    <value>Доступно обновление: {0}</value>
+  </data>
+  <data name="SettingsUpdatesDownload" xml:space="preserve">
+    <value>Скачать и установить</value>
+  </data>
+  <data name="SettingsUpdatesOpenRelease" xml:space="preserve">
+    <value>Открыть на GitHub</value>
+  </data>
+  <data name="SettingsUpdatesFailed" xml:space="preserve">
+    <value>Не удалось проверить или скачать обновления.</value>
+  </data>
+  <data name="NotificationUpdateAvailable" xml:space="preserve">
+    <value>Доступно обновление: {0}</value>
+  </data>
+  <data name="TaskbarPrev" xml:space="preserve">
+    <value>Предыдущий</value>
+  </data>
+  <data name="TaskbarPlayPause" xml:space="preserve">
+    <value>Воспроизвести / Пауза</value>
+  </data>
+  <data name="TaskbarNext" xml:space="preserve">
+    <value>Следующий</value>
+  </data>
+  <data name="NowPlayingQueueTab" xml:space="preserve">
+    <value>Очередь</value>
+  </data>
+  <data name="NowPlayingLyricsTab" xml:space="preserve">
+    <value>Текст песни</value>
+  </data>
+  <data name="LyricsNotFound" xml:space="preserve">
+    <value>Текст песни не найден</value>
+  </data>
+  <data name="LyricsInstrumental" xml:space="preserve">
+    <value>♪ Инструментальная композиция</value>
+  </data>
+  <data name="LyricsSourceSynced" xml:space="preserve">
+    <value>{0} · Синхронизировано</value>
+  </data>
+  <data name="LyricsClickToSeekHint" xml:space="preserve">
+    <value>Нажмите на строку для перемотки</value>
+  </data>
 </root>
