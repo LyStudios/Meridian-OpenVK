@@ -137,16 +137,25 @@ jobs:
         run: |
           $tag = "${{ steps.version.outputs.tag }}"
           git tag -f $tag ${{ github.sha }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git push -f origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          $assets = gh release view $tag --json assets --jq '.assets[].name' 2>$null
-          if ($LASTEXITCODE -eq 0 -and $assets) {
+          $ErrorActionPreference = 'Continue'
+          $assets = @(gh release view $tag --json assets --jq '.assets[].name' 2>$null)
+          $viewExit = $LASTEXITCODE
+          $global:LASTEXITCODE = 0
+          $ErrorActionPreference = 'Stop'
+
+          if ($viewExit -eq 0 -and $assets.Count -gt 0) {
             foreach ($asset in $assets) {
               if (-not [string]::IsNullOrWhiteSpace($asset)) {
                 gh release delete-asset $tag $asset --yes
+                if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               }
             }
           }
+          exit 0
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
