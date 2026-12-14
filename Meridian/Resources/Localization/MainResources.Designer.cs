@@ -97,7 +97,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to All societies.
+        ///   Looks up a localized string similar to All communities.
         /// </summary>
         public static string AllSocieties {
             get {
@@ -547,7 +547,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add society.
+        ///   Looks up a localized string similar to Add community.
         /// </summary>
         public static string FeedAdd {
             get {
@@ -556,7 +556,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add society.
+        ///   Looks up a localized string similar to Add community.
         /// </summary>
         public static string FeedAddSocietyTitle {
             get {
@@ -565,7 +565,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SOCIETIES.
+        ///   Looks up a localized string similar to COMMUNITIES.
         /// </summary>
         public static string FeedSocieties {
             get {
@@ -574,7 +574,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New music from your favorite societies.
+        ///   Looks up a localized string similar to New music from your favorite communities.
         /// </summary>
         public static string FeedSubHeader {
             get {
@@ -871,7 +871,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Societies.
+        ///   Looks up a localized string similar to Communities.
         /// </summary>
         public static string MainMenuSocieties {
             get {
@@ -1951,7 +1951,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to as society.
+        ///   Looks up a localized string similar to as community.
         /// </summary>
         public static string ShareAsSociety {
             get {
@@ -2023,7 +2023,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to share to society.
+        ///   Looks up a localized string similar to share to community.
         /// </summary>
         public static string ShareToSociety {
             get {

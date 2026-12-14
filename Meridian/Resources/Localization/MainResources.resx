@@ -277,7 +277,7 @@
     <value>Recommendations</value>
   </data>
   <data name="MainMenuSocieties" xml:space="preserve">
-    <value>Societies</value>
+    <value>Communities</value>
   </data>
   <data name="MainMenuSubscriptions" xml:space="preserve">
     <value>Subscriptions</value>
@@ -499,7 +499,7 @@
     <value>Language</value>
   </data>
   <data name="ShareAsSociety" xml:space="preserve">
-    <value>as society</value>
+    <value>as community</value>
   </data>
   <data name="ShareBarTitle" xml:space="preserve">
     <value>Drag tracks here to attach them to the message</value>
@@ -523,7 +523,7 @@
     <value>share with your friends and subscribers</value>
   </data>
   <data name="ShareToSociety" xml:space="preserve">
-    <value>share to society</value>
+    <value>share to community</value>
   </data>
   <data name="ShareToUserWall" xml:space="preserve">
     <value>share to friend</value>
@@ -742,19 +742,19 @@
     <value>Play using</value>
   </data>
   <data name="FeedAdd" xml:space="preserve">
-    <value>Add society</value>
+    <value>Add community</value>
   </data>
   <data name="FeedSocieties" xml:space="preserve">
-    <value>SOCIETIES</value>
+    <value>COMMUNITIES</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Delete</value>
   </data>
   <data name="FeedAddSocietyTitle" xml:space="preserve">
-    <value>Add society</value>
+    <value>Add community</value>
   </data>
   <data name="AllSocieties" xml:space="preserve">
-    <value>All societies</value>
+    <value>All communities</value>
   </data>
   <data name="NotificationAddedToNowPlaying" xml:space="preserve">
     <value>Track added to now playing</value>
@@ -763,7 +763,7 @@
     <value>Show current artist image in compact mode</value>
   </data>
   <data name="FeedSubHeader" xml:space="preserve">
-    <value>New music from your favorite societies</value>
+    <value>New music from your favorite communities</value>
   </data>
   <data name="PopularSubHeader" xml:space="preserve">
     <value>Popular music from OpenVK</value>

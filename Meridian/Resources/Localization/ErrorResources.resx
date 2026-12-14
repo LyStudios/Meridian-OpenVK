@@ -130,7 +130,7 @@
     <value>Please check your internet connection and try again. Error code: 0xC00D0035</value>
   </data>
   <data name="FeedSocietiesEmpty" xml:space="preserve">
-    <value>You should choose which societies will be shown in the feed</value>
+    <value>You should choose which communities will be shown in the feed</value>
   </data>
   <data name="LoadAlbumsErrorCommon" xml:space="preserve">
     <value>Unable to load albums</value>
@@ -166,10 +166,10 @@
     <value>Nothing found</value>
   </data>
   <data name="LoadSocietiesErrorCommon" xml:space="preserve">
-    <value>Unable to load societies</value>
+    <value>Unable to load communities</value>
   </data>
   <data name="LoadSocietiesErrorEmpty" xml:space="preserve">
-    <value>Societies list is empty</value>
+    <value>Communities list is empty</value>
   </data>
   <data name="LoadSubscriptionsErrorCommon" xml:space="preserve">
     <value>Unable to load subscriptions</value>

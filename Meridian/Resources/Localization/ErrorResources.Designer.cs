@@ -97,7 +97,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You should choose which societies will be shown in the feed.
+        ///   Looks up a localized string similar to You should choose which communities will be shown in the feed.
         /// </summary>
         public static string FeedSocietiesEmpty {
             get {
@@ -205,7 +205,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to load societies.
+        ///   Looks up a localized string similar to Unable to load communities.
         /// </summary>
         public static string LoadSocietiesErrorCommon {
             get {
@@ -214,7 +214,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Societies list is empty.
+        ///   Looks up a localized string similar to Communities list is empty.
         /// </summary>
         public static string LoadSocietiesErrorEmpty {
             get {
