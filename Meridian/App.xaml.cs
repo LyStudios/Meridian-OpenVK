@@ -41,7 +41,7 @@ namespace Meridian
 #endif
 
             DisplayRefreshRateHelper.AttachApplicationLifecycle(this);
-            LoggingService.Log("Meridian for OpenVK v" + Assembly.GetExecutingAssembly().GetName().Version + " started. OS: " + Environment.OSVersion + " | Target FPS: " + DisplayRefreshRateHelper.TargetFrameRate + " Hz");
+            LoggingService.Log("Meridian for OpenVK v" + AppVersionHelper.GetDisplayVersion() + " started. OS: " + Environment.OSVersion + " | Target FPS: " + DisplayRefreshRateHelper.TargetFrameRate + " Hz");
 
             Settings.Load();
             AccountManager.RestoreSession();

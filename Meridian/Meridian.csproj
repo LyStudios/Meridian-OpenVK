@@ -10,6 +10,7 @@
     <AssemblyName>Meridian</AssemblyName>
     <RootNamespace>Meridian</RootNamespace>
     <Version>5.6.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <Product>Meridian for OpenVK</Product>
     <Authors>Artem Shuba, LyStudios, LeenzeryDev</Authors>
     <Copyright>© Artem Shuba 2011–2020; LyStudios / LeenzeryDev 2024–2026</Copyright>

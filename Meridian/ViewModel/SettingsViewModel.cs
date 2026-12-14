@@ -137,9 +137,9 @@ namespace Meridian.ViewModel
             get
             {
                 if (IsInDesignMode)
-                    return "5.0.700.0";
+                    return "5.6.0+dev";
                 else
-                    return Assembly.GetExecutingAssembly().GetName().Version.ToString();
+                    return AppVersionHelper.GetDisplayVersion();
             }
         }
 
