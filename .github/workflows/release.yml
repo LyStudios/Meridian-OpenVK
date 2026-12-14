@@ -57,13 +57,21 @@ jobs:
           }
 
           $commitSubject = (git log -1 --pretty=%s).Trim()
+          if ($isRolling -eq "true") {
+            $buildVer = "5.6.${{ github.run_number }}"
+          } elseif ($cleanVer -match '^\d+\.\d+\.\d+(?:\.\d+)?$') {
+            $buildVer = $cleanVer
+          } else {
+            $buildVer = "5.6.${{ github.run_number }}"
+          }
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "version=$cleanVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "build_version=$buildVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "is_rolling=$isRolling" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "release_name=$releaseName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "short_sha=$shortSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "commit_subject=$commitSubject" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          Write-Host "Tag: '$tag', Version: '$cleanVer', Rolling: '$isRolling', Commit: '$shortSha'"
+          Write-Host "Tag: '$tag', Version: '$cleanVer', BuildVersion: '$buildVer', Rolling: '$isRolling', Commit: '$shortSha'"
 
       - name: Restore solution
         run: dotnet restore MeridianDesktop.sln
@@ -74,6 +82,7 @@ jobs:
           -c Release
           -f net48
           -o dist/win7-net48
+          -p:Version=${{ steps.version.outputs.build_version }}
           -p:SourceRevisionId=${{ steps.version.outputs.short_sha }}
           /p:DebugType=none
           /p:DebugSymbols=false
@@ -86,6 +95,7 @@ jobs:
           -r win-x64
           --self-contained false
           -o dist/win10-net10-x64-portable
+          -p:Version=${{ steps.version.outputs.build_version }}
           -p:SourceRevisionId=${{ steps.version.outputs.short_sha }}
           /p:DebugType=none
           /p:DebugSymbols=false
@@ -100,6 +110,7 @@ jobs:
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ steps.version.outputs.build_version }}
           -p:SourceRevisionId=${{ steps.version.outputs.short_sha }}
           -o dist/win10-net10-x64-standalone
           /p:DebugType=none
