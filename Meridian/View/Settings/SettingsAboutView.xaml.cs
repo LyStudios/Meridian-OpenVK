@@ -1,6 +1,6 @@
-﻿using System.Diagnostics;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 using System.Windows.Input;
+using Meridian.Helpers;
 
 namespace Meridian.View.Settings
 {
@@ -16,22 +16,22 @@ namespace Meridian.View.Settings
 
         private void SiteLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            Process.Start("http://meridianvk.com");
+            ProcessHelper.OpenUrl("https://github.com/LyStudios/Meridian-OpenVK");
+        }
+
+        private void OpenVkLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            ProcessHelper.OpenUrl("https://openvk.org");
+        }
+
+        private void OpenVkNetApiLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            ProcessHelper.OpenUrl("https://github.com/LyStudios/OpenVkNetApi");
         }
 
         private void LastFmLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            Process.Start("http://last.fm");
-        }
-
-        private void EchonestLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            Process.Start("http://echonest.com");
-        }
-
-        private void NAudioLink_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            Process.Start("http://naudio.codeplex.com");
+            ProcessHelper.OpenUrl("https://last.fm");
         }
     }
 }

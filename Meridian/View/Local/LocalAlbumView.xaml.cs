@@ -32,7 +32,7 @@ namespace Meridian.View.Local
 
         private void LocalAlbumView_OnLoaded(object sender, RoutedEventArgs e)
         {
-            BackgroundArtControl.Effect = Domain.Settings.Instance.BlurBackground ? new BlurEffect() { RenderingBias = RenderingBias.Quality, Radius = 80 } : null;
+            BackgroundArtControl.Effect = Domain.Settings.Instance.BlurBackground ? new BlurEffect() { RenderingBias = RenderingBias.Performance, Radius = 80 } : null;
         }
     }
 }

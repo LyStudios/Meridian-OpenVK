@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:controls="clr-namespace:Meridian.Controls"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:helpers="clr-namespace:Meridian.Helpers"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
@@ -49,9 +49,9 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <Image helpers:ImageAsyncHelper.SourceUri="{Binding Artist.ImageLarge}" Width="45" Height="45"
+                <Image helpers:ImageAsyncHelper.SourceUri="{Binding Artist.ImageUrl}" Width="45" Height="45"
                        Stretch="UniformToFill" HorizontalAlignment="Center"
-                       Visibility="{Binding Artist.ImageLarge, Converter={StaticResource NullToVisibilityConverter}}"/>
+                       Visibility="{Binding Artist.ImageUrl, Converter={StaticResource NullToVisibilityConverter}}"/>
                 <ToggleButton x:Name="HeaderButton" Style="{StaticResource HeaderButtonStyle}"
                               Grid.Column="1" Content="{Binding Artist.Name}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </Grid>

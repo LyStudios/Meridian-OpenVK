@@ -12,17 +12,16 @@ using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Neptune.Extensions;
-using VkLib.Core.Groups;
 
 namespace Meridian.ViewModel.Main
 {
     public class FeedViewModel : ViewModelBase
     {
-        private ObservableCollection<VkGroup> _societies = new ObservableCollection<VkGroup>();
+        private ObservableCollection<OvkGroup> _societies = new ObservableCollection<OvkGroup>();
         private ObservableCollection<Audio> _tracks;
         private const int MAX_NEWS_AUDIOS = 100;
         private CancellationTokenSource _cancellationToken = new CancellationTokenSource();
-        private VkGroup _selectedSociety;
+        private OvkGroup _selectedSociety;
 
         #region Commands
 
@@ -34,7 +33,7 @@ namespace Meridian.ViewModel.Main
         /// <summary>
         /// Remove society from feed command
         /// </summary>
-        public RelayCommand<VkGroup> RemoveSocietyCommand { get; private set; }
+        public RelayCommand<OvkGroup> RemoveSocietyCommand { get; private set; }
 
         /// <summary>
         /// Play audio command
@@ -43,7 +42,7 @@ namespace Meridian.ViewModel.Main
 
         #endregion
 
-        public ObservableCollection<VkGroup> Societies
+        public ObservableCollection<OvkGroup> Societies
         {
             get { return _societies; }
             set { Set(ref _societies, value); }
@@ -55,7 +54,7 @@ namespace Meridian.ViewModel.Main
             set { Set(ref _tracks, value); }
         }
 
-        public VkGroup SelectedSociety
+        public OvkGroup SelectedSociety
         {
             get { return _selectedSociety; }
             set
@@ -91,10 +90,10 @@ namespace Meridian.ViewModel.Main
 
                     if (Societies.Count == 0)
                     {
-                        _societies.Add(new VkGroup() { Name = MainResources.AllSocieties });
+                        _societies.Add(new OvkGroup() { Name = MainResources.AllSocieties });
                     }
 
-                    Societies.Add((VkGroup)result);
+                    Societies.Add((OvkGroup)result);
                     SaveSocieties();
 
                     if (SelectedSociety == null)
@@ -104,7 +103,7 @@ namespace Meridian.ViewModel.Main
                 }
             });
 
-            RemoveSocietyCommand = new RelayCommand<VkGroup>(society =>
+            RemoveSocietyCommand = new RelayCommand<OvkGroup>(society =>
             {
                 bool isActiveSociety = false;
                 if (society == SelectedSociety)
@@ -153,11 +152,11 @@ namespace Meridian.ViewModel.Main
         {
             if (Domain.Settings.Instance.FeedSocieties != null)
             {
-                _societies = new ObservableCollection<VkGroup>(Domain.Settings.Instance.FeedSocieties);
+                _societies = new ObservableCollection<OvkGroup>(Domain.Settings.Instance.FeedSocieties);
 
                 if (_societies.Count > 0)
                 {
-                    _societies.Insert(0, new VkGroup() { Name = MainResources.AllSocieties });
+                    _societies.Insert(0, new OvkGroup() { Name = MainResources.AllSocieties });
                     SelectedSociety = _societies.First();
                 }
 

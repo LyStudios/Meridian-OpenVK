@@ -1,7 +1,7 @@
 ﻿<Window x:Class="Meridian.View.Compact.CompactLandscapeView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:converters="clr-namespace:Meridian.Converters"
         xmlns:localization="clr-namespace:Meridian.Resources.Localization"
         xmlns:behaviours="clr-namespace:Meridian.Behaviours"
@@ -115,7 +115,11 @@
         </Grid.RowDefinitions>
 
         <controls:ImageTransitionControl x:Name="BackgroundArtControl" Source="{Binding Main.ArtistImage, Source={StaticResource Locator}}" Grid.RowSpan="2" ImageOpacity="0.2" 
-                                         Visibility="{Binding Main.ShowBackgroundArtCompactMode, Source={StaticResource Locator}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                         Visibility="{Binding Main.ShowBackgroundArtCompactMode, Source={StaticResource Locator}, Converter={StaticResource BoolToVisibilityConverter}}">
+            <controls:ImageTransitionControl.CacheMode>
+                <BitmapCache EnableClearType="False" RenderAtScale="0.5" SnapsToDevicePixels="False"/>
+            </controls:ImageTransitionControl.CacheMode>
+        </controls:ImageTransitionControl>
 
         <!-- Player view -->
         <Grid Margin="0,0,0,0">

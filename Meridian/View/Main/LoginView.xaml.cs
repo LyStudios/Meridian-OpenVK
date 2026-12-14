@@ -20,6 +20,14 @@ namespace Meridian.View.Main
             this.DataContext = _viewModel;
         }
 
+        private void InstanceTextBox_OnKeyUp(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            LoginTextBox.Focus();
+        }
+
         private void LoginTextBox_OnKeyUp(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter)
@@ -47,12 +55,30 @@ namespace Meridian.View.Main
             {
                 if (!string.IsNullOrEmpty(LoginTextBox.Text))
                 {
-                    _viewModel.LoginCommand.Execute(null);
+                    if (_viewModel.ShowTwoFactor && string.IsNullOrWhiteSpace(_viewModel.TwoFactorCode))
+                    {
+                        TwoFactorTextBox.Focus();
+                    }
+                    else
+                    {
+                        _viewModel.LoginCommand.Execute(null);
+                    }
                 }
                 else
                 {
                     LoginTextBox.Focus();
                 }
+            }
+        }
+
+        private void TwoFactorTextBox_OnKeyUp(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(TwoFactorTextBox.Text))
+            {
+                _viewModel.LoginCommand.Execute(null);
             }
         }
 

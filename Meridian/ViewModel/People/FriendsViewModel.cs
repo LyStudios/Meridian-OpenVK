@@ -1,24 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
 using GalaSoft.MvvmLight.Command;
+using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Neptune.Messages;
-using VkLib.Core.Users;
 
 namespace Meridian.ViewModel.People
 {
     public class FriendsViewModel : ViewModelBase
     {
-        private List<VkProfile> _friends;
+        private List<OvkUser> _friends;
 
         #region Commands
 
-        public RelayCommand<VkProfile> GoToFriendCommand { get; private set; }
+        public RelayCommand<OvkUser> GoToFriendCommand { get; private set; }
 
         #endregion
 
-        public List<VkProfile> Friends
+        public List<OvkUser> Friends
         {
             get { return _friends; }
             set { Set(ref _friends, value); }
@@ -39,7 +39,7 @@ namespace Meridian.ViewModel.People
 
         private void InitializeCommands()
         {
-            GoToFriendCommand = new RelayCommand<VkProfile>(friend =>
+            GoToFriendCommand = new RelayCommand<OvkUser>(friend =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {

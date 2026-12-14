@@ -1,8 +1,8 @@
 ﻿using System.Windows;
 using System.Windows.Controls.Primitives;
 using Meridian.Layout;
+using Meridian.Model;
 using Meridian.ViewModel.People;
-using VkLib.Core.Users;
 
 namespace Meridian.View.People
 {
@@ -35,7 +35,7 @@ namespace Meridian.View.People
 
         private bool Filter(object o)
         {
-            var profile = (VkProfileBase)o;
+            var profile = (OvkProfileBase)o;
             var query = LocalSearchBox.Query.ToLower();
             return profile.Name.ToLower().StartsWith(query);
         }

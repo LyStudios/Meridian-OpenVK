@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using VkLib.Core.Users;
 
 namespace Meridian.Model
 {
@@ -22,7 +21,7 @@ namespace Meridian.Model
         /// <summary>
         /// Автор
         /// </summary>
-        public VkProfile Author { get; set; }
+        public OvkUser Author { get; set; }
 
         /// <summary>
         /// Дата публикации

@@ -5,16 +5,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using GalaSoft.MvvmLight.Command;
-using Meridian.Controls;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
-using Meridian.View.Flyouts;
-using VkLib.Core.Audio;
-using VkLib.Core.Groups;
-using VkLib.Error;
+using OpenVkNetApi.Utils;
 
 namespace Meridian.ViewModel.People
 {
@@ -22,10 +17,10 @@ namespace Meridian.ViewModel.People
     {
         private const int MAX_WALL_AUDIOS = 100;
 
-        private VkGroup _selectedSociety;
+        private OvkGroup _selectedSociety;
         private ObservableCollection<Audio> _tracks;
-        private ObservableCollection<VkAudioAlbum> _albums;
-        private VkAudioAlbum _selectedAlbum;
+        private ObservableCollection<OvkAudioAlbum> _albums;
+        private OvkAudioAlbum _selectedAlbum;
         private CancellationTokenSource _cancellationToken;
         private int _totalAlbumsCount;
 
@@ -37,21 +32,25 @@ namespace Meridian.ViewModel.People
 
         public RelayCommand RefreshCommand { get; private set; }
 
-        public RelayCommand<VkAudioAlbum> PlayAlbumCommand { get; private set; }
+        public RelayCommand<OvkAudioAlbum> PlayAlbumCommand { get; private set; }
 
-        public RelayCommand<VkAudioAlbum> AddAlbumToNowPlayingCommand { get; private set; }
+        public RelayCommand<OvkAudioAlbum> AddAlbumToNowPlayingCommand { get; private set; }
 
-        public RelayCommand<VkAudioAlbum> CopyAlbumCommand { get; private set; }
+        public RelayCommand<OvkAudioAlbum> CopyAlbumCommand { get; private set; }
+
+        public RelayCommand<OvkAudioAlbum> DownloadAlbumCommand { get; private set; }
+
+        public RelayCommand DownloadCurrentCommand { get; private set; }
 
         #endregion
 
-        public VkGroup SelectedSociety
+        public OvkGroup SelectedSociety
         {
             get { return _selectedSociety; }
             set { Set(ref _selectedSociety, value); }
         }
 
-        public ObservableCollection<VkAudioAlbum> Albums
+        public ObservableCollection<OvkAudioAlbum> Albums
         {
             get { return _albums; }
             set { Set(ref _albums, value); }
@@ -63,7 +62,7 @@ namespace Meridian.ViewModel.People
             set { Set(ref _tracks, value); }
         }
 
-        public VkAudioAlbum SelectedAlbum
+        public OvkAudioAlbum SelectedAlbum
         {
             get { return _selectedAlbum; }
             set
@@ -119,11 +118,15 @@ namespace Meridian.ViewModel.People
 
             RefreshCommand = new RelayCommand(() => LoadTracks(_cancellationToken.Token));
 
-            PlayAlbumCommand = new RelayCommand<VkAudioAlbum>(PlayAlbum);
+            PlayAlbumCommand = new RelayCommand<OvkAudioAlbum>(PlayAlbum);
 
-            AddAlbumToNowPlayingCommand = new RelayCommand<VkAudioAlbum>(AddAlbumToNowPlaying);
+            AddAlbumToNowPlayingCommand = new RelayCommand<OvkAudioAlbum>(AddAlbumToNowPlaying);
 
-            CopyAlbumCommand = new RelayCommand<VkAudioAlbum>(CopyAlbum);
+            CopyAlbumCommand = new RelayCommand<OvkAudioAlbum>(CopyAlbum);
+
+            DownloadAlbumCommand = new RelayCommand<OvkAudioAlbum>(DownloadAlbum);
+
+            DownloadCurrentCommand = new RelayCommand(DownloadCurrentList);
         }
 
         private async Task LoadAlbums()
@@ -132,20 +135,15 @@ namespace Meridian.ViewModel.People
 
             try
             {
-                var response = await DataService.GetUserAlbums(-SelectedSociety.Id, 0, 0);
+                var albums = await DataService.GetAllUserAlbumsAsync(-SelectedSociety.Id);
 
-                var albums = response.Items;
+                _totalAlbumsCount = albums.Count;
 
-                _totalAlbumsCount = response.TotalCount;
+                albums.Insert(0, new OvkAudioAlbum() { Id = -1, Title = MainResources.MyMusicAllTracks });
+                albums.Insert(1, new OvkAudioAlbum() { Id = -101, Title = MainResources.MyMusicWall });
+                albums.Insert(2, new OvkAudioAlbum() { Id = int.MinValue }); //separator
 
-                if (albums == null)
-                    albums = new List<VkAudioAlbum>();
-
-                albums.Insert(0, new VkAudioAlbum() { Id = -1, Title = MainResources.MyMusicAllTracks });
-                albums.Insert(1, new VkAudioAlbum() { Id = -101, Title = MainResources.MyMusicWall });
-                albums.Insert(2, new VkAudioAlbum() { Id = int.MinValue }); //separator
-
-                Albums = new ObservableCollection<VkAudioAlbum>(albums);
+                Albums = new ObservableCollection<OvkAudioAlbum>(albums);
 
                 SelectedAlbum = albums.First();
             }
@@ -196,32 +194,44 @@ namespace Meridian.ViewModel.People
 
             try
             {
-                var response =
-                    await
-                        DataService.GetUserTracks(0, 0, SelectedAlbum.Id != 0 ? SelectedAlbum.Id : 0,
-                            -SelectedSociety.Id);
-                if (response.Items != null && response.Items.Count > 0)
+                var albumId = SelectedAlbum.Id > 0 ? SelectedAlbum.Id : 0;
+                var firstPage = true;
+                var loaded = await DataService.GetAllUserTracksAsync(albumId, -SelectedSociety.Id, token, page =>
                 {
                     if (token.IsCancellationRequested)
-                    {
-                        Debug.WriteLine("Tracks load cancelled");
                         return;
-                    }
 
-                    Tracks = new ObservableCollection<Audio>(response.Items);
-
-                    if (AudioService.CurrentAudio == null)
+                    if (firstPage)
                     {
-                        AudioService.CurrentAudio = Tracks.First() as Model.VkAudio;
-                        AudioService.SetCurrentPlaylist(Tracks);
+                        firstPage = false;
+                        Tracks = new ObservableCollection<Audio>(page);
+                        OnTaskFinished("audio");
+
+                        if (AudioService.CurrentAudio == null && Tracks.Count > 0)
+                        {
+                            AudioService.CurrentAudio = Tracks.First();
+                            AudioService.SetCurrentPlaylist(Tracks);
+                        }
                     }
+                    else if (Tracks != null)
+                    {
+                        foreach (var track in page)
+                            Tracks.Add(track);
+                    }
+                });
+
+                if (token.IsCancellationRequested)
+                {
+                    Debug.WriteLine("Tracks load cancelled");
+                    return;
                 }
-                else
+
+                if (loaded == null || loaded.Count == 0)
                 {
                     OnTaskError("audio", ErrorResources.LoadAudiosErrorEmpty);
                 }
             }
-            catch (VkAccessDeniedException ex)
+            catch (OvkApiException ex) when (DataService.IsAccessDeniedError(ex))
             {
                 LoggingService.Log(ex);
 
@@ -304,15 +314,37 @@ namespace Meridian.ViewModel.People
             _cancellationToken = new CancellationTokenSource();
         }
 
-        private async void PlayAlbum(VkAudioAlbum album)
+        private long ResolveSocietyOwnerId(OvkAudioAlbum album)
         {
+            if (album != null && album.OwnerId != 0)
+                return album.OwnerId < 0 ? album.OwnerId : -album.OwnerId;
+
+            return SelectedSociety != null ? -SelectedSociety.Id : 0;
+        }
+
+        private async void PlayAlbum(OvkAudioAlbum album)
+        {
+            if (album == null)
+                return;
+
             try
             {
-                var audio = await DataService.GetUserTracks(albumId: album.Id, ownerId: -album.OwnerId);
-                if (audio.Items != null && audio.Items.Count > 0)
+                if (album.Id == -101)
                 {
-                    AudioService.Play(audio.Items.First());
-                    AudioService.SetCurrentPlaylist(audio.Items);
+                    var wallTracks = await DataService.GetWallAudio(MAX_WALL_AUDIOS, 0, -SelectedSociety.Id, CancellationToken.None);
+                    if (wallTracks != null && wallTracks.Count > 0)
+                    {
+                        AudioService.Play(wallTracks.First());
+                        AudioService.SetCurrentPlaylist(wallTracks);
+                    }
+                    return;
+                }
+
+                var items = await DataService.GetAllUserTracksAsync(albumId: album.Id, ownerId: ResolveSocietyOwnerId(album));
+                if (items != null && items.Count > 0)
+                {
+                    AudioService.Play(items.First());
+                    AudioService.SetCurrentPlaylist(items);
                 }
             }
             catch (Exception ex)
@@ -321,14 +353,28 @@ namespace Meridian.ViewModel.People
             }
         }
 
-        private async void AddAlbumToNowPlaying(VkAudioAlbum album)
+        private async void AddAlbumToNowPlaying(OvkAudioAlbum album)
         {
+            if (album == null)
+                return;
+
             try
             {
-                var audio = await DataService.GetUserTracks(albumId: album.Id, ownerId: -album.OwnerId);
-                if (audio.Items != null && audio.Items.Count > 0)
+                if (album.Id == -101)
                 {
-                    foreach (var track in audio.Items)
+                    var wallTracks = await DataService.GetWallAudio(MAX_WALL_AUDIOS, 0, -SelectedSociety.Id, CancellationToken.None);
+                    if (wallTracks != null)
+                    {
+                        foreach (var track in wallTracks)
+                            AudioService.Playlist.Add(track);
+                    }
+                    return;
+                }
+
+                var items = await DataService.GetAllUserTracksAsync(albumId: album.Id, ownerId: ResolveSocietyOwnerId(album));
+                if (items != null && items.Count > 0)
+                {
+                    foreach (var track in items)
                     {
                         AudioService.Playlist.Add(track);
                     }
@@ -340,16 +386,44 @@ namespace Meridian.ViewModel.People
             }
         }
 
-        private async void CopyAlbum(VkAudioAlbum album)
+        private async void CopyAlbum(OvkAudioAlbum album)
         {
             try
             {
-                await DataService.CopyAlbum(album.Title, album.Id, -album.OwnerId);
+                await DataService.CopyAlbum(album.Title, album.Id, ResolveSocietyOwnerId(album));
             }
             catch (Exception ex)
             {
                 LoggingService.Log(ex);
             }
+        }
+
+        private async void DownloadAlbum(OvkAudioAlbum album)
+        {
+            if (album == null)
+                return;
+
+            if (album.Id == -101)
+            {
+                var wallTracks = await DataService.GetWallAudio(MAX_WALL_AUDIOS, 0, -SelectedSociety.Id, CancellationToken.None);
+                var folder = string.Format("{0} - {1}", SelectedSociety?.Name, MainResources.MyMusicWall).Trim(' ', '-');
+                await ViewModelLocator.Main.DownloadTracksAsync(wallTracks, folder);
+                return;
+            }
+
+            await ViewModelLocator.Main.DownloadUserAlbumAsync(album, ResolveSocietyOwnerId(album));
+        }
+
+        private async void DownloadCurrentList()
+        {
+            if (SelectedAlbum != null && SelectedAlbum.Id != -101)
+            {
+                await ViewModelLocator.Main.DownloadUserAlbumAsync(SelectedAlbum, ResolveSocietyOwnerId(SelectedAlbum));
+                return;
+            }
+
+            var folder = SelectedAlbum != null ? SelectedAlbum.Title : SelectedSociety?.Name;
+            await ViewModelLocator.Main.DownloadTracksAsync(Tracks, folder);
         }
     }
 }

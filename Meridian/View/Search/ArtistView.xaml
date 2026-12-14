@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:controls="clr-namespace:Meridian.Controls"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:helpers="clr-namespace:Meridian.Helpers"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
@@ -30,6 +30,9 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="1" MaxWidth="800" MaxHeight="800" Margin="0,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="True" Opacity="0.4">
+            <Grid.CacheMode>
+                <BitmapCache EnableClearType="False" RenderAtScale="0.5" SnapsToDevicePixels="False"/>
+            </Grid.CacheMode>
             <Grid.OpacityMask>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Offset="0.5" Color="White"/>
@@ -67,8 +70,8 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <Image helpers:ImageAsyncHelper.SourceUri="{Binding Artist.ImageLarge}" Width="45" Height="45" Stretch="UniformToFill" HorizontalAlignment="Center"
-                       Visibility="{Binding Artist.ImageLarge, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <Image helpers:ImageAsyncHelper.SourceUri="{Binding Artist.ImageUrl}" Width="45" Height="45" Stretch="UniformToFill" HorizontalAlignment="Center"
+                       Visibility="{Binding Artist.ImageUrl, Converter={StaticResource NullToVisibilityConverter}}"/>
                 <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                     <ToggleButton x:Name="HeaderButton" Style="{StaticResource HeaderButtonStyle}"
                               Content="{Binding Artist.Name}" Margin="0,-3,0,0" FontSize="24"/>
@@ -90,7 +93,7 @@
 
                 <ListBox Margin="20,5,0,30" ItemsSource="{Binding Albums}" Style="{StaticResource AlbumsListBoxStyle}" 
                          VirtualizingStackPanel.ScrollUnit="Pixel"
-                         ItemContainerStyle="{StaticResource LastFmAlbumListBoxItemStyle}" Visibility="{Binding Albums, Converter={StaticResource NullToVisibilityConverter}}">
+                         ItemContainerStyle="{StaticResource AlbumTileListBoxItemStyle}" Visibility="{Binding Albums, Converter={StaticResource NullToVisibilityConverter}}">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal"/>
@@ -98,22 +101,22 @@
                     </ListBox.ItemsPanel>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToAlbumCommand, ElementName=pageRoot}" CommandParameter="{Binding}">
+                            <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToAlbumCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
+                                    helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                                 <Button.RenderTransform>
                                     <TranslateTransform />
                                 </Button.RenderTransform>
-                                <Button.Triggers>
-                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                        <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                                    </EventTrigger>
-                                </Button.Triggers>
                                 <Grid Width="80">
                                     <Grid.RowDefinitions>
                                         <RowDefinition />
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageMedium}" Width="80" Height="80"/>
-                                    <TextBlock Grid.Row="1" Text="{Binding Name}" Margin="0,0,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                    <Grid Width="80" Height="80">
+                                        <Rectangle Fill="{DynamicResource AccentBrush}"/>
+                                        <Image Source="/Resources/Images/cover_default.png" Margin="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding CoverUrl}" Width="80" Height="80" Stretch="UniformToFill"/>
+                                    </Grid>
+                                    <TextBlock Grid.Row="1" Text="{Binding Title}" Margin="0,2,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                            FontSize="11" Height="30" Foreground="{DynamicResource ForegroundBrush}"/>
                                 </Grid>
                             </Button>
@@ -140,7 +143,8 @@
                            Visibility="{Binding SimilarArtists, Converter={StaticResource NullToVisibilityConverter}}"/>
                 <ListBox Margin="20,5,0,0" ItemsSource="{Binding SimilarArtists}" Style="{StaticResource AlbumsListBoxStyle}" 
                          VirtualizingStackPanel.ScrollUnit="Pixel"
-                         ItemContainerStyle="{StaticResource LastFmAlbumListBoxItemStyle}">
+                         ItemContainerStyle="{StaticResource AlbumTileListBoxItemStyle}"
+                         Visibility="{Binding SimilarArtists, Converter={StaticResource NullToVisibilityConverter}}">
 
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -149,21 +153,21 @@
                     </ListBox.ItemsPanel>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToArtistCommand, ElementName=pageRoot}" CommandParameter="{Binding}">
+                            <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToArtistCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
+                                    helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                                 <Button.RenderTransform>
                                     <TranslateTransform />
                                 </Button.RenderTransform>
-                                <Button.Triggers>
-                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                        <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                                    </EventTrigger>
-                                </Button.Triggers>
                                 <Grid Width="200">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition />
                                     </Grid.ColumnDefinitions>
-                                    <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageMedium}" Width="50" Height="50" Stretch="UniformToFill"/>
+                                    <Grid Width="50" Height="50">
+                                        <Rectangle Fill="{DynamicResource AccentBrush}"/>
+                                        <Image Source="/Resources/Images/cover_default.png" Margin="10" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageUrl}" Width="50" Height="50" Stretch="UniformToFill"/>
+                                    </Grid>
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="10,0,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                            FontSize="12" MaxHeight="40" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
                                 </Grid>

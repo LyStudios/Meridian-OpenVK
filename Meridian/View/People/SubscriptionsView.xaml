@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:helpers="clr-namespace:Meridian.Helpers"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
@@ -32,14 +32,6 @@
                     <DataTemplate>
                         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToSubscriptionCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
                                  Width="120" Height="120" ToolTip="{Binding Name}">
-                            <Button.RenderTransform>
-                                <TranslateTransform />
-                            </Button.RenderTransform>
-                            <Button.Triggers>
-                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                    <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                                </EventTrigger>
-                            </Button.Triggers>
                             <Grid x:Name="RootGrid">
                                 <Grid.RowDefinitions>
                                     <RowDefinition />

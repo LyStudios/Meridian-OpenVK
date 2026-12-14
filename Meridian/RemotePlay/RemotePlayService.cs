@@ -9,7 +9,7 @@ namespace Meridian.RemotePlay
 {
     public class RemotePlayService
     {
-        private static RemotePlayService _instance = new RemotePlayService();
+        private static readonly RemotePlayService _instance = new RemotePlayService();
         private SimpleWebServer _server;
 
         public static RemotePlayService Instance
@@ -17,13 +17,10 @@ namespace Meridian.RemotePlay
             get { return _instance; }
         }
 
-        public async void Start()
+        public void Start()
         {
             try
             {
-                //save hostname and port to vk server
-                await ViewModelLocator.Vkontakte.Storage.Set("remoteServer", Settings.Instance.RemotePlayAddress + ":" + Settings.Instance.RemotePlayPort);
-
                 if (_server != null)
                     _server.Stop();
 
@@ -37,22 +34,12 @@ namespace Meridian.RemotePlay
             }
         }
 
-        public async void Stop()
+        public void Stop()
         {
             if (_server != null)
             {
                 _server.Stop();
                 _server = null;
-            }
-
-            try
-            {
-                //clear hostname and port to vk server
-                await ViewModelLocator.Vkontakte.Storage.Set("remoteServer", "");
-            }
-            catch (Exception ex)
-            {
-                LoggingService.Log("Unable to stop remote service: " + ex);
             }
         }
 
@@ -120,7 +107,6 @@ namespace Meridian.RemotePlay
             {
                 LoggingService.Log(ex);
             }
-
         }
     }
 }

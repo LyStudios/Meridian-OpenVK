@@ -183,6 +183,15 @@
   <data name="LoginErrorNeedValidation" xml:space="preserve">
     <value>Необходимо подтверждение. Вы будете перенаправлены на страницу подтверждения.</value>
   </data>
+  <data name="LoginCommonError" xml:space="preserve">
+    <value>Не удалось войти. Проверьте адрес инстанции и подключение к Интернету.</value>
+  </data>
+  <data name="LoginErrorInvalidInstance" xml:space="preserve">
+    <value>Некорректный адрес инстанции OpenVK.</value>
+  </data>
+  <data name="LoginErrorNeedTwoFactor" xml:space="preserve">
+    <value>Требуется двухфакторная аутентификация. Введите код 2FA.</value>
+  </data>
   <data name="WmpMissingError" xml:space="preserve">
     <value>Для воспроизведения музыки требуется Windows Media Player 10 или выше.</value>
   </data>

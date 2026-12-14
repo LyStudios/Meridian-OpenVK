@@ -26,16 +26,6 @@ namespace Meridian.Model
         public string Id { get; set; }
 
         /// <summary>
-        /// Id
-        /// </summary>
-        public int Aid { get; set; }
-
-        /// <summary>
-        /// Id
-        /// </summary>
-        public long Owner_Id { get; set; }
-
-        /// <summary>
         /// File path or url
         /// </summary>
         public string Source { get; set; }
@@ -125,6 +115,11 @@ namespace Meridian.Model
         }
 
         /// <summary>
+        /// Album cover uri
+        /// </summary>
+        public Uri AlbumCover { get; set; }
+
+        /// <summary>
         /// Returns a copy of current audio object
         /// </summary>
         /// <returns></returns>
@@ -132,11 +127,12 @@ namespace Meridian.Model
         {
             var audio = new Audio();
             audio.Id = this.Id;
-            audio.Aid = this.Aid;
             audio.Title = this.Title;
             audio.Artist = this.Artist;
             audio.Duration = this.Duration;
             audio.IsPlaying = this.IsPlaying;
+            audio.AlbumCover = this.AlbumCover;
+
             return audio;
         }
 
@@ -147,118 +143,5 @@ namespace Meridian.Model
             PropertyChangedEventHandler handler = PropertyChanged;
             if (handler != null) handler(this, new PropertyChangedEventArgs(propertyName));
         }
-    }
-
-    /// <summary>
-    /// Vk audio
-    /// </summary>
-    public class VkAudio : Audio
-    {
-        private string _lyrics;
-        private bool _isAddedByCurrentUser;
-
-        /// <summary>
-        /// Album id
-        /// </summary>
-        public long AlbumId { get; set; }
-
-        /// <summary>
-        /// Lyrics
-        /// </summary>
-        public string Lyrics
-        {
-            get { return _lyrics; }
-            set
-            {
-                if (_lyrics == value)
-                    return;
-
-                _lyrics = value;
-                OnPropertyChanged("Lyrics");
-            }
-        }
-
-        /// <summary>
-        /// Lyrics id
-        /// </summary>
-        public long LyricsId { get; set; }
-
-        /// <summary>
-        /// Genre id
-        /// </summary>
-        public long GenreId { get; set; }
-
-        /// <summary>
-        /// Has lyrics (used for binding)
-        /// </summary>
-        public bool HasLyrics
-        {
-            get { return LyricsId != 0; }
-        }
-
-        /// <summary>
-        /// Is audio added by current user
-        /// </summary>
-        public bool IsAddedByCurrentUser
-        {
-            get { return _isAddedByCurrentUser; }
-            set
-            {
-                if (_isAddedByCurrentUser == value)
-                    return;
-
-                _isAddedByCurrentUser = value;
-                OnPropertyChanged("IsAddedByCurrentUser");
-            }
-        }
-
-        public override Audio Clone()
-        {
-            var audio = new VkAudio();
-            audio.Id = this.Id;
-            audio.Aid = this.Aid;
-            audio.Owner_Id = this.Owner_Id;
-            audio.AlbumId = this.AlbumId;
-            audio.Title = this.Title;
-            audio.Artist = this.Artist;
-            audio.Duration = this.Duration;
-            audio.GenreId = this.GenreId;
-            audio.Lyrics = this.Lyrics;
-            audio.LyricsId = this.LyricsId;
-            audio.IsAddedByCurrentUser = this.IsAddedByCurrentUser;
-
-            return audio;
-        }
-    }
-
-    public class LocalAudio : Audio
-    {
-        private string _album;
-
-        /// <summary>
-        /// Album
-        /// </summary>
-        public string Album
-        {
-            get { return _album; }
-            set
-            {
-                if (_album == value)
-                    return;
-
-                _album = value;
-                OnPropertyChanged();
-            }
-        }
-
-        /// <summary>
-        /// Album id
-        /// </summary>
-        public string AlbumId { get; set; }
-
-        /// <summary>
-        /// Artist id
-        /// </summary>
-        public string ArtistId { get; set; }
     }
 }

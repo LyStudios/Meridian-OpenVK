@@ -458,21 +458,5 @@ namespace Meridian.Controls
         {
             return Math.Min(Math.Max(value, min), max);
         }
-
-        internal class ExtentInfo
-        {
-            public int ItemsPerLine;
-            public int TotalLines;
-            public double ExtentHeight;
-            public double MaxVerticalOffset;
-        }
-    }
-
-    public class ItemLayoutInfo
-    {
-        public int FirstRealizedItemIndex;
-        public double FirstRealizedLineTop;
-        public double FirstRealizedItemLeft;
-        public int LastRealizedItemIndex;
     }
 }

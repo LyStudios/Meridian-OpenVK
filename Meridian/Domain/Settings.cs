@@ -4,18 +4,16 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using Meridian.Controls;
+using Meridian.Helpers;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Meridian.Services.Media.Core;
+using Meridian.View.Flyouts;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
-using VkLib.Core.Auth;
-using VkLib.Core.Groups;
-using Meridian.Controls;
-using Meridian.View.Flyouts;
-using System.Diagnostics;
 
 namespace Meridian.Domain
 {
@@ -30,9 +28,13 @@ namespace Meridian.Domain
             get { return _instance; }
         }
 
-        public List<Account> Accounts { get; set; } 
+        public List<Account> Accounts { get; set; }
 
-        public AccessToken AccessToken { get; set; }
+        public OvkAccessToken AccessToken { get; set; }
+
+        public string InstanceAddress { get; set; }
+
+        public string LastDownloadFolder { get; set; }
 
         public bool Shuffle { get; set; }
 
@@ -84,7 +86,7 @@ namespace Meridian.Domain
 
         public MediaEngine MediaEngine { get; set; }
 
-        public List<VkGroup> FeedSocieties { get; set; }
+        public List<OvkGroup> FeedSocieties { get; set; }
 
         public bool EnableRemotePlay { get; set; }
 
@@ -147,7 +149,7 @@ namespace Meridian.Domain
 
             Volume = 0.5f;
 
-            CheckForUpdates = true;
+            CheckForUpdates = false;
 
             AccentColor = "Blue";
             Theme = "Light";
@@ -155,7 +157,7 @@ namespace Meridian.Domain
 
             ShowTrackNotifications = true;
 
-            SendStats = true;
+            SendStats = false;
 
             FirstStart = DateTime.Now;
 
@@ -168,30 +170,59 @@ namespace Meridian.Domain
 
             Accounts = new List<Account>();
 
+#if WINDOWS_UWP_MEDIA
+            MediaEngine = Environment.OSVersion.Version.Major >= 10 ? MediaEngine.Uwp : MediaEngine.NAudio;
+#else
             MediaEngine = MediaEngine.NAudio;
+#endif
 
-            FeedSocieties = new List<VkGroup>();
+            FeedSocieties = new List<OvkGroup>();
 
             EnableRemotePlay = false;
             RemotePlayPort = 9999;
 
-            UseHttps = false;
+            UseHttps = true;
+            InstanceAddress = OpenVkUrlHelper.DefaultInstanceUrl;
         }
 
         public static void Load()
         {
-            if (!File.Exists(SETTINGS_FILE))
+            var settingsPath = Path.Combine(App.Root, SETTINGS_FILE);
+            if (!File.Exists(settingsPath))
+                settingsPath = SETTINGS_FILE;
+
+            if (!File.Exists(settingsPath))
                 return;
 
             try
             {
-                var json = File.ReadAllText(SETTINGS_FILE);
+                var json = File.ReadAllText(settingsPath);
                 if (string.IsNullOrEmpty(json))
                     return;
 
                 var serializer = new JsonSerializer();
                 var o = (JObject)JsonConvert.DeserializeObject(json);
+                if (o == null)
+                    return;
+
                 var settings = serializer.Deserialize<Settings>(o.CreateReader());
+                if (settings == null)
+                    return;
+
+                settings.InstanceAddress = OpenVkUrlHelper.NormalizeInstanceUrl(settings.InstanceAddress);
+                if (settings.Accounts == null)
+                    settings.Accounts = new List<Account>();
+                if (settings.FeedSocieties == null)
+                    settings.FeedSocieties = new List<OvkGroup>();
+
+#if !WINDOWS_UWP_MEDIA
+                if (settings.MediaEngine == MediaEngine.Uwp)
+                    settings.MediaEngine = MediaEngine.NAudio;
+#else
+                if (settings.MediaEngine == MediaEngine.Uwp && Environment.OSVersion.Version.Major < 10)
+                    settings.MediaEngine = MediaEngine.NAudio;
+#endif
+
                 _instance = settings;
             }
             catch (Exception ex)
@@ -211,26 +242,21 @@ namespace Meridian.Domain
 
                 var json = JsonConvert.SerializeObject(this, settings);
 
-                File.WriteAllText(SETTINGS_FILE, json);
+                var settingsPath = Path.Combine(App.Root, SETTINGS_FILE);
+                File.WriteAllText(settingsPath, json);
             }
             catch (UnauthorizedAccessException ex)
             {
                 var flyout = new FlyoutControl();
                 flyout.FlyoutContent = new CommonErrorView(ErrorResources.AccessDeniedErrorTitle, ErrorResources.AccessDeniedErrorDescription);
-                flyout.ShowAsync().ContinueWith(t =>
+                await flyout.ShowAsync().ContinueWith(t =>
                 {
-                    if ((bool)t.Result == true)
+                    if (t.Result is bool restart && restart)
                     {
-                        var info = new ProcessStartInfo();
-                        info.UseShellExecute = true;
-                        info.FileName = Application.ResourceAssembly.Location;
-                        info.WorkingDirectory = Environment.CurrentDirectory;
-                        info.Verb = "runas";
-
-                        Process.Start(info);
+                        ProcessHelper.RestartApplication(asAdmin: true);
                     }
 
-                    Application.Current.Shutdown();
+                    Application.Current.Dispatcher.Invoke(() => Application.Current.Shutdown());
 
                     LoggingService.Log(ex);
                 });

@@ -7,8 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using GalaSoft.MvvmLight.Command;
-using LastFmLib.Core.Album;
-using LastFmLib.Core.Artist;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
@@ -40,11 +38,11 @@ namespace Meridian.ViewModel.Search
 
         public RelayCommand<Audio> PlayAudioCommand { get; private set; }
 
-        public RelayCommand<LastFmAlbum> GoToAlbumCommand { get; private set; }
+        public RelayCommand<OvkAudioAlbum> GoToAlbumCommand { get; private set; }
 
         public RelayCommand<AudioAlbum> GoToLocalAlbumCommand { get; private set; }
 
-        public RelayCommand<LastFmArtist> GoToArtistCommand { get; private set; }
+        public RelayCommand<OvkArtist> GoToArtistCommand { get; private set; }
 
         #endregion
 
@@ -115,7 +113,7 @@ namespace Meridian.ViewModel.Search
                 }
             });
 
-            GoToAlbumCommand = new RelayCommand<LastFmAlbum>(album =>
+            GoToAlbumCommand = new RelayCommand<OvkAudioAlbum>(album =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {
@@ -139,7 +137,7 @@ namespace Meridian.ViewModel.Search
                 });
             });
 
-            GoToArtistCommand = new RelayCommand<LastFmArtist>(artist =>
+            GoToArtistCommand = new RelayCommand<OvkArtist>(artist =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {

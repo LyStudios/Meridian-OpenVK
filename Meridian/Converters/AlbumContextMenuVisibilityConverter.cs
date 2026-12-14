@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using VkLib.Core.Audio;
+using Meridian.Model;
 
 namespace Meridian.Converters
 {
@@ -10,14 +10,17 @@ namespace Meridian.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            var album = value as VkAudioAlbum;
+            var album = value as OvkAudioAlbum;
             if (album == null)
                 return Visibility.Visible;
 
-            if (album.OwnerId != 0)
-                return Visibility.Visible;
+            if (album.Id == int.MinValue)
+                return Visibility.Collapsed;
 
-            return Visibility.Collapsed;
+            if (string.Equals(parameter as string, "realOnly", StringComparison.OrdinalIgnoreCase))
+                return album.Id > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            return Visibility.Visible;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

@@ -649,7 +649,7 @@
     <value>Хотите помочь нам? Тогда расскажите, пожалуйста, друзьям о Meridian.</value>
   </data>
   <data name="AboutTellMessage" xml:space="preserve">
-    <value>Meridian - это лучший способ слушать музыку OpenVK.</value>
+    <value>Meridian — это лучший способ слушать музыку OpenVK.</value>
   </data>
   <data name="TellViewGoToPost" xml:space="preserve">
     <value>Перейти к записи</value>
@@ -703,7 +703,7 @@
     <value>ЭТОТ ПК</value>
   </data>
   <data name="MainMenuVkTitle" xml:space="preserve">
-    <value>OpenVK</value>
+    <value>OPENVK</value>
   </data>
   <data name="MainMenuCollection" xml:space="preserve">
     <value>Коллекция</value>
@@ -800,5 +800,50 @@
   </data>
   <data name="LoginGoToSettings" xml:space="preserve">
     <value>Перейти в настройки.</value>
+  </data>
+  <data name="LoginInstanceTitle" xml:space="preserve">
+    <value>Инстанция OpenVK</value>
+  </data>
+  <data name="LoginTwoFactorTitle" xml:space="preserve">
+    <value>Код 2FA</value>
+  </data>
+  <data name="SettingsInstanceAddress" xml:space="preserve">
+    <value>Адрес инстанции OpenVK</value>
+  </data>
+  <data name="ContextMenuDownload" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="NotificationDownloading" xml:space="preserve">
+    <value>Загрузка трека...</value>
+  </data>
+  <data name="NotificationDownloaded" xml:space="preserve">
+    <value>Трек скачан</value>
+  </data>
+  <data name="NotificationDownloadFailed" xml:space="preserve">
+    <value>Не удалось скачать трек</value>
+  </data>
+  <data name="HeaderMenuDownloadCurrent" xml:space="preserve">
+    <value>Скачать текущий список</value>
+  </data>
+  <data name="HeaderMenuDownloadAllSongs" xml:space="preserve">
+    <value>Скачать все мои треки</value>
+  </data>
+  <data name="HeaderMenuDownloadAlbum" xml:space="preserve">
+    <value>Скачать альбом</value>
+  </data>
+  <data name="DownloadSelectFolder" xml:space="preserve">
+    <value>Выберите папку для сохранения треков</value>
+  </data>
+  <data name="NotificationDownloadingBatch" xml:space="preserve">
+    <value>Скачивание {0} из {1}...</value>
+  </data>
+  <data name="NotificationDownloadedBatch" xml:space="preserve">
+    <value>Скачано {0} из {1} треков</value>
+  </data>
+  <data name="NotificationDownloadAlreadyRunning" xml:space="preserve">
+    <value>Скачивание уже выполняется</value>
+  </data>
+  <data name="NotificationDownloadNothing" xml:space="preserve">
+    <value>Нет треков для скачивания</value>
   </data>
 </root>

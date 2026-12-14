@@ -39,7 +39,9 @@ namespace Meridian.View.Flyouts
                 browserEmulationKey = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Internet Explorer\\Main\\FeatureControl\\FEATURE_BROWSER_EMULATION");
             }
 
-            var appName = Path.GetFileName(Assembly.GetExecutingAssembly().Location);
+            var appName = Path.GetFileName(Meridian.Helpers.ProcessHelper.GetExecutablePath());
+            if (string.IsNullOrEmpty(appName))
+                return;
             var v = browserEmulationKey.GetValue(appName);
             if (v == null || (int)v != 0x270f)
             {
@@ -85,11 +87,35 @@ namespace Meridian.View.Flyouts
             ProgressBar.Visibility = Visibility.Visible;
             Browser.Visibility = Visibility.Collapsed;
 
-            var token = ViewModelLocator.Vkontakte.OAuth.ProcessAuth(e.Uri);
-            if (token != null && token.AccessToken != null && !string.IsNullOrEmpty(token.AccessToken.Token))
+            if (e.Uri != null && !string.IsNullOrEmpty(e.Uri.Fragment))
             {
-                token.AccessToken.ExpiresIn = DateTime.MaxValue;
-                Close(token.AccessToken);
+                var fragment = e.Uri.Fragment.TrimStart('#');
+                var parts = fragment.Split('&');
+                string accessToken = null;
+                long userId = 0;
+
+                foreach (var part in parts)
+                {
+                    var kv = part.Split(new[] { '=' }, 2);
+                    if (kv.Length != 2)
+                        continue;
+
+                    if (kv[0] == "access_token")
+                        accessToken = Uri.UnescapeDataString(kv[1]);
+                    else if (kv[0] == "user_id")
+                        long.TryParse(kv[1], out userId);
+                }
+
+                if (!string.IsNullOrEmpty(accessToken))
+                {
+                    Close(new Meridian.Model.OvkAccessToken
+                    {
+                        Token = accessToken,
+                        UserId = userId,
+                        InstanceUrl = Meridian.Domain.Settings.Instance.InstanceAddress,
+                        ExpiresIn = DateTime.MaxValue
+                    });
+                }
             }
         }
     }

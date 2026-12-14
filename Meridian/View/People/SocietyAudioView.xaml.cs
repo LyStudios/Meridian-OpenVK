@@ -4,7 +4,6 @@ using Meridian.Controls;
 using Meridian.Model;
 using Meridian.ViewModel;
 using Meridian.ViewModel.People;
-using VkLib.Core.Groups;
 
 namespace Meridian.View.People
 {
@@ -26,7 +25,7 @@ namespace Meridian.View.People
 
         public override void OnNavigatedTo()
         {
-            var society = (VkGroup)NavigationContext.Parameters["society"];
+            var society = (OvkGroup)NavigationContext.Parameters["society"];
             _viewModel.SelectedSociety = society;
 
             _viewModel.Activate();

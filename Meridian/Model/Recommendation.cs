@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Meridian.Resources.Localization;
-
-namespace Meridian.Model
+﻿namespace Meridian.Model
 {
     /// <summary>
     /// Объект, представляющий собой рекомендацию (например для жанров - это жанр)
@@ -28,31 +21,8 @@ namespace Meridian.Model
         public string Title { get; set; }
 
         /// <summary>
-        /// Внутренний ключ (например для жанров - ключевое слово жанра на английском)
+        /// Внутренний ключ (например для жанров - ключевое слово жанра)
         /// </summary>
         public string Key { get; set; }
-    }
-
-    public class RecommendationsCollection : List<Recommendation>
-    {
-
-    }
-
-    public class GenreRecommendation : Recommendation
-    {
-        public GenreRecommendation()
-        {
-            Group = MainResources.RecommendationsGenresGroup;
-            GroupOrder = 2;
-        }
-    }
-
-    public class MoodRecommendation : Recommendation
-    {
-        public MoodRecommendation()
-        {
-            Group = MainResources.RecommendationsMoodsGroup;
-            GroupOrder = 1;
-        }
     }
 }

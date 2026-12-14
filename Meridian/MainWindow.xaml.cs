@@ -67,7 +67,7 @@ namespace Meridian
 
             if (Settings.Instance.AccessToken != null && !Settings.Instance.AccessToken.HasExpired)
             {
-                ViewModelLocator.Vkontakte.AccessToken = Settings.Instance.AccessToken;
+                AccountManager.RestoreSession();
 
                 ViewModelLocator.Main.ShowSidebar = true;
 
@@ -77,13 +77,6 @@ namespace Meridian
                 });
 
                 ViewModelLocator.Main.LoadUserInfo();
-
-                if (!Settings.Instance.TellRequestShown && (DateTime.Now - Settings.Instance.FirstStart).TotalDays >= 3)
-                {
-                    Settings.Instance.TellRequestShown = true;
-                    Settings.Instance.Save();
-                    TellFriendsRequest();
-                }
             }
             else
             {
@@ -96,7 +89,7 @@ namespace Meridian
             ViewModelLocator.Main.Initialize();
             NotificationService.Initialize(NotificationControl);
 
-            BackgroundArtControl.Effect = Settings.Instance.BlurBackground ? new BlurEffect() { RenderingBias = RenderingBias.Quality, Radius = 35} : null;
+            BackgroundArtControl.Effect = Settings.Instance.BlurBackground ? new BlurEffect() { RenderingBias = RenderingBias.Performance, Radius = 35 } : null;
 
             if (Settings.Instance.EnableTrayIcon)
                 WindowStyle = WindowStyle.ToolWindow;
@@ -173,11 +166,6 @@ namespace Meridian
                 Hide();
                 Visibility = Visibility.Collapsed;
             }
-        }
-
-        private void MeridianButton_Click(object sender, RoutedEventArgs e)
-        {
-
         }
     }
 }

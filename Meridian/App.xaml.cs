@@ -1,21 +1,20 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Net;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Threading;
-using GalaSoft.MvvmLight.Threading;
 using Meridian.Controls;
 using Meridian.Domain;
+using Meridian.Helpers;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Meridian.View.Flyouts;
 using Meridian.ViewModel;
-using Yandex.Metrica;
 using Application = System.Windows.Application;
 
 namespace Meridian
@@ -27,20 +26,25 @@ namespace Meridian
     {
         private NotifyIcon _trayIcon;
 
-        public static readonly string Root = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        public static readonly string Root = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        static App()
+        {
+            DisplayRefreshRateHelper.ConfigureWpfFrameRate();
+        }
 
         private async void App_OnStartup(object sender, StartupEventArgs e)
         {
-            LoggingService.Log("Meridian v" + Assembly.GetExecutingAssembly().GetName().Version + " started. OS: " + Environment.OSVersion);
+#if NETFRAMEWORK
+            // Ensure TLS 1.2 is enabled on Windows 7 SP1 / .NET Framework 4.8
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+#endif
 
-            DispatcherHelper.Initialize();
+            DisplayRefreshRateHelper.AttachApplicationLifecycle(this);
+            LoggingService.Log("Meridian for OpenVK v" + Assembly.GetExecutingAssembly().GetName().Version + " started. OS: " + Environment.OSVersion + " | Target FPS: " + DisplayRefreshRateHelper.TargetFrameRate + " Hz");
 
             Settings.Load();
-
-            if (Settings.Instance.SendStats)
-            {
-                YandexMetrica.Activate("60fb8ba9-ab3c-4ee8-81ac-559c8aeb305e"); //Yandex Metrica
-            }
+            AccountManager.RestoreSession();
 
             System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo(Settings.Instance.Language);
             System.Threading.Thread.CurrentThread.CurrentUICulture = System.Threading.Thread.CurrentThread.CurrentCulture;
@@ -51,11 +55,11 @@ namespace Meridian
                 Settings.Instance.Accounts.Add(new Account() { Id = "lasfm", Title = MainResources.SettingsAccountsLastFm });
             }
 
-            ServiceLocator.DataBaseService.Initialize();
+            await ServiceLocator.DataBaseService.Initialize();
 
             if (Settings.Instance.NeedClean)
             {
-
+                ViewModelLocator.UpdateService.Clean();
                 Settings.Instance.NeedClean = false;
             }
 
@@ -91,13 +95,8 @@ namespace Meridian
                     break;
             }
 
-
-//            await HostService.Update();
-
             if (Settings.Instance.EnableTrayIcon)
                 AddTrayIcon();
-
-            ViewModelLocator.Vkontakte.UseHttps = Settings.Instance.UseHttps;
 
             AudioService.Load();
         }
@@ -108,11 +107,6 @@ namespace Meridian
 
             AudioService.Save();
             AudioService.Dispose();
-
-            if (Settings.Instance.SendStats)
-            {
-                YandexMetrica.ReportExit();
-            }
         }
 
         private void App_OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
@@ -125,15 +119,14 @@ namespace Meridian
 
                 var flyout = new FlyoutControl();
                 flyout.FlyoutContent = new CommonErrorView();
-                var restart = (bool)await flyout.ShowAsync();
-                if (restart)
+                var result = await flyout.ShowAsync();
+                if (result is bool restart && restart)
                 {
-                    Process.Start(Application.ResourceAssembly.Location);
+                    ProcessHelper.RestartApplication();
                 }
 
                 Shutdown();
             });
-
         }
 
         public void AddTrayIcon()
@@ -143,16 +136,17 @@ namespace Meridian
                 return;
             }
 
+            var exePath = ProcessHelper.GetExecutablePath();
             _trayIcon = new NotifyIcon
             {
-                Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),
-                Text = "Meridian " + Assembly.GetExecutingAssembly().GetName().Version.ToString(2)
+                Icon = !string.IsNullOrEmpty(exePath) && File.Exists(exePath) ? Icon.ExtractAssociatedIcon(exePath) : SystemIcons.Application,
+                Text = "Meridian for OpenVK " + Assembly.GetExecutingAssembly().GetName().Version.ToString(2)
             };
             _trayIcon.MouseClick += TrayIconOnMouseClick;
             _trayIcon.Visible = true;
 
-            _trayIcon.ContextMenu = new ContextMenu();
-            var closeItem = new System.Windows.Forms.MenuItem();
+            _trayIcon.ContextMenuStrip = new ContextMenuStrip();
+            var closeItem = new System.Windows.Forms.ToolStripMenuItem();
             closeItem.Text = MainResources.Close;
             closeItem.Click += (s, e) =>
             {
@@ -161,7 +155,7 @@ namespace Meridian
                     window.Close();
                 }
             };
-            _trayIcon.ContextMenu.MenuItems.Add(closeItem);
+            _trayIcon.ContextMenuStrip.Items.Add(closeItem);
         }
 
         private void TrayIconOnMouseClick(object sender, MouseEventArgs mouseEventArgs)

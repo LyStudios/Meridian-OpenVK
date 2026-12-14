@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:localization="clr-namespace:Meridian.Resources.Localization"
+                    xmlns:helpers="clr-namespace:Meridian.Helpers"
                     xmlns:converters="clr-namespace:Neptune.UI.Converters;assembly=Neptune.Desktop">
 
     <converters:BooleanToObjectConverter x:Key="LikeDislikeTooltipConverter" FalseObject="{x:Static localization:MainResources.ContextMenuAdd}"
@@ -8,25 +9,21 @@
 
     <DataTemplate x:Key="AudioItemTemplate">
         <Button x:Name="RootElement" Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="0,5,0,5" Height="32">
+                Padding="0,5,0,5" Height="32"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuAdd}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuEdit}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuRemove}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuShare}" Command="{Binding Main.ShareAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
+                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuDownload}" Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuLyrics}" IsEnabled="{Binding HasLyrics}" Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuAddToAlbum}" Command="{Binding Main.AddToAlbumCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
-                    <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuShowArtistInfo}" Command="{Binding Main.ShowArtistInfoCommand, Source={StaticResource Locator}}" CommandParameter="{Binding Artist}" />
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuSearchArtist}" Command="{Binding Main.SearchCommand, Source={StaticResource Locator}}" CommandParameter="{Binding Artist}" />
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
@@ -40,7 +37,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="0.5*" MaxWidth="500"/>
                     <ColumnDefinition Width="0.3*"/>
-                    <ColumnDefinition Width="0.2*"/>
+                    <ColumnDefinition Width="0.2*" MinWidth="156"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="1" x:Name="Title" Text="{Binding Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis"
@@ -51,21 +48,25 @@
                            ToolTip="{Binding Artist}"/>
                 </Button>
                 <TextBlock x:Name="Duration" Grid.Column="3" Text="{Binding Duration, Converter={StaticResource AudioTimeSpanConverter}}" Foreground="{DynamicResource ForegroundBrush}" Visibility="{Binding Duration.TotalSeconds, Converter={StaticResource NullToVisibilityConverter}}"
-                           HorizontalAlignment="Right" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,24,0" TextTrimming="CharacterEllipsis"/>
-                <StackPanel x:Name="ToolbarPanel"  Grid.Column="3" HorizontalAlignment="Right" Margin="0,-2,24,-2" Opacity="0" Orientation="Horizontal" VerticalAlignment="Center">
+                           HorizontalAlignment="Right" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,18,0" TextTrimming="CharacterEllipsis"/>
+                <StackPanel x:Name="ToolbarPanel" Grid.Column="3" HorizontalAlignment="Right" Margin="0,-2,18,-2" Opacity="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource AddButtonStyle}" Width="22" Height="20" Padding="4"
                             Command="{Binding Main.AddToNowPlayingCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="0,0,0,0"
                             ToolTip="{x:Static localization:MainResources.ContextMenuAddToNowPlaying}" Foreground="{DynamicResource AccentBrush}"/>
 
+                    <Button Style="{StaticResource DownloadButtonStyle}" Width="22" Height="20" Padding="3"
+                            Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="4,0,0,0"
+                            ToolTip="{x:Static localization:MainResources.ContextMenuDownload}"/>
+
                     <Button Style="{StaticResource LyricsButtonStyle}" Width="22" Height="20" Padding="4" Visibility="{Binding HasLyrics, Converter={StaticResource BoolToVisibilityConverter}}"
-                            Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="5,0,0,0"
+                            Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="4,0,0,0"
                             ToolTip="{x:Static localization:MainResources.ContextMenuLyrics}"/>
 
                     <Button Style="{StaticResource EditButtonStyle}" Width="22" Height="20" Padding="4" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}"
-                            Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="5,0,0,0"
+                            Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="4,0,0,0"
                             ToolTip="{x:Static localization:MainResources.ContextMenuEdit}"/>
 
-                    <ToggleButton x:Name="LikeDislikeButton" Style="{StaticResource LikeDislikeButtonStyle}" Width="22" Height="20" Padding="4" Margin="5,0,0,0"
+                    <ToggleButton x:Name="LikeDislikeButton" Style="{StaticResource LikeDislikeButtonStyle}" Width="22" Height="20" Padding="4" Margin="4,0,0,0"
                               IsChecked="{Binding IsAddedByCurrentUser, Mode=OneWay}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"
                               ToolTip="{Binding IsAddedByCurrentUser, Converter={StaticResource LikeDislikeTooltipConverter}}" SnapsToDevicePixels="False"/>
                 </StackPanel>
@@ -95,15 +96,11 @@
 
     <DataTemplate x:Key="LocalAudioItemTemplate">
         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="0,5,0,5" MaxHeight="32">
+                Padding="0,5,0,5" MaxHeight="32"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->
@@ -121,7 +118,7 @@
                     <ColumnDefinition Width="0.5*" MaxWidth="500"/>
                     <ColumnDefinition Width="0.2*"/>
                     <ColumnDefinition Width="0.2*"/>
-                    <ColumnDefinition Width="0.1*"/>
+                    <ColumnDefinition Width="0.1*" MinWidth="54"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="1" x:Name="Title" Text="{Binding Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Title}" Margin="0,0,5,0"/>
@@ -164,21 +161,18 @@
 
     <DataTemplate x:Key="NowPlayingAudioItemTemplate">
         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="0,5,0,5" MaxHeight="32">
+                Padding="0,5,0,5" MaxHeight="32"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuAdd}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuEdit}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuRemove}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuShare}" Command="{Binding Main.ShareAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
+                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuDownload}" Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuLyrics}" IsEnabled="{Binding HasLyrics}" Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->
@@ -194,25 +188,29 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="0.5*" MaxWidth="500"/>
                     <ColumnDefinition Width="0.3*"/>
-                    <ColumnDefinition Width="0.2*"/>
+                    <ColumnDefinition Width="0.2*" MinWidth="130"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="1" x:Name="Title" Text="{Binding Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Title}" Margin="0,0,5,0"/>
                 <TextBlock x:Name="Artist" Grid.Column="2" Text="{Binding Artist}" Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Left" Opacity="0.6" FontSize="13" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Artist}"/>
-                <TextBlock x:Name="Duration" Grid.Column="3" Text="{Binding Duration, Converter={StaticResource AudioTimeSpanConverter}}" Foreground="{DynamicResource ForegroundBrush}" Visibility="{Binding Duration.TotalSeconds, Converter={StaticResource NullToVisibilityConverter}}" HorizontalAlignment="Right" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,24,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="Duration" Grid.Column="3" Text="{Binding Duration, Converter={StaticResource AudioTimeSpanConverter}}" Foreground="{DynamicResource ForegroundBrush}" Visibility="{Binding Duration.TotalSeconds, Converter={StaticResource NullToVisibilityConverter}}" HorizontalAlignment="Right" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,18,0" TextTrimming="CharacterEllipsis"/>
 
-                <StackPanel x:Name="ToolbarPanel"  Grid.Column="3" HorizontalAlignment="Right" Margin="0,-2,24,-2" Opacity="0" Orientation="Horizontal">
+                <StackPanel x:Name="ToolbarPanel" Grid.Column="3" HorizontalAlignment="Right" Margin="0,-2,18,-2" Opacity="0" Orientation="Horizontal">
+
+                    <Button Style="{StaticResource DownloadButtonStyle}" Width="22" Height="20" Padding="3"
+                            Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="0,0,0,0"
+                            ToolTip="{x:Static localization:MainResources.ContextMenuDownload}"/>
 
                     <Button Style="{StaticResource LyricsButtonStyle}" Width="22" Height="20" Padding="4" Visibility="{Binding HasLyrics, Converter={StaticResource BoolToVisibilityConverter}}"
-                            Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="0,0,0,0"
+                            Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="4,0,0,0"
                             ToolTip="{x:Static localization:MainResources.ContextMenuLyrics}"/>
 
                     <Button Style="{StaticResource EditButtonStyle}" Width="22" Height="20" Padding="4" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}"
-                            Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="5,0,0,0"
+                            Command="{Binding Main.EditAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}" Margin="4,0,0,0"
                             ToolTip="{x:Static localization:MainResources.ContextMenuEdit}"/>
 
-                    <ToggleButton x:Name="LikeDislikeButton" Style="{StaticResource LikeDislikeButtonStyle}" Width="22" Height="20" Padding="4" Margin="5,0,0,0"
+                    <ToggleButton x:Name="LikeDislikeButton" Style="{StaticResource LikeDislikeButtonStyle}" Width="22" Height="20" Padding="4" Margin="4,0,0,0"
                               IsChecked="{Binding IsAddedByCurrentUser, Mode=OneWay}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"
                               ToolTip="{Binding IsAddedByCurrentUser, Converter={StaticResource LikeDislikeTooltipConverter}}" SnapsToDevicePixels="False"/>
                 </StackPanel>
@@ -238,15 +236,11 @@
 
     <DataTemplate x:Key="NowPlayingLocalAudioItemTemplate">
         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="0,5,0,5" MaxHeight="32">
+                Padding="0,5,0,5" MaxHeight="32"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->
@@ -264,7 +258,7 @@
                     <ColumnDefinition Width="0.5*" MaxWidth="500"/>
                     <ColumnDefinition Width="0.2*"/>
                     <ColumnDefinition Width="0.2*"/>
-                    <ColumnDefinition Width="0.1*"/>
+                    <ColumnDefinition Width="0.1*" MinWidth="54"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="1" x:Name="Title" Text="{Binding Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Title}" Margin="0,0,5,0"/>
@@ -298,19 +292,16 @@
 
     <DataTemplate x:Key="CompactAudioItemTemplate">
         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="15,5,5,5" MaxHeight="40">
+                Padding="15,5,5,5" MaxHeight="40"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuAdd}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuRemove}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
+                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuDownload}" Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>-->
@@ -343,19 +334,16 @@
 
     <DataTemplate x:Key="OrderedAudioItemTemplate">
         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.PlayAudioCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                Padding="0,5,0,5" MaxHeight="32">
+                Padding="0,5,0,5" MaxHeight="32"
+                helpers:ItemEntranceAnimation.Storyboard="{StaticResource AudioLoadAnim}">
             <Button.RenderTransform>
                 <TranslateTransform />
             </Button.RenderTransform>
-            <Button.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard Storyboard="{StaticResource AudioLoadAnim}" />
-                </EventTrigger>
-            </Button.Triggers>
             <Button.ContextMenu>
                 <ContextMenu Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuAdd}" Visibility="{Binding IsAddedByCurrentUser, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}" Command="{Binding Main.AddRemoveAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuShare}" Command="{Binding Main.ShareAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
+                    <MenuItem Header="{x:Static localization:MainResources.ContextMenuDownload}" Command="{Binding Main.DownloadAudioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{x:Static localization:MainResources.ContextMenuLyrics}" IsEnabled="{Binding HasLyrics}" Command="{Binding Main.ShowLyricsCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>
                     <Separator Style="{StaticResource CommonSeparatorStyle}"/>
                     <!--<MenuItem Header="{x:Static localization:MainResources.ContextMenuStartRadio}" Command="{Binding Main.StartTrackRadioCommand, Source={StaticResource Locator}}" CommandParameter="{Binding}"/>-->

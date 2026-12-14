@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,16 +8,15 @@ using GalaSoft.MvvmLight.Command;
 using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
-using VkLib.Core.Audio;
 using VkAudio = Meridian.Model.VkAudio;
 
 namespace Meridian.ViewModel.Main
 {
     public class PopularAudioViewModel : ViewModelBase
     {
-        private List<VkAudio> _tracks;
-        private List<VkGenre> _genres;
-        private VkGenre _selectedGenre;
+        private ObservableCollection<VkAudio> _tracks;
+        private List<OvkGenre> _genres;
+        private OvkGenre _selectedGenre;
         private bool _foreignOnly;
         private CancellationTokenSource _cancellationToken = new CancellationTokenSource();
 
@@ -28,19 +28,19 @@ namespace Meridian.ViewModel.Main
 
         #endregion
 
-        public List<VkAudio> Tracks
+        public ObservableCollection<VkAudio> Tracks
         {
             get { return _tracks; }
             set { Set(ref _tracks, value); }
         }
 
-        public List<VkGenre> Genres
+        public List<OvkGenre> Genres
         {
             get { return _genres; }
             set { Set(ref _genres, value); }
         }
 
-        public VkGenre SelectedGenre
+        public OvkGenre SelectedGenre
         {
             get { return _selectedGenre; }
             set
@@ -70,8 +70,8 @@ namespace Meridian.ViewModel.Main
 
         public PopularAudioViewModel()
         {
-            _genres = ViewModelLocator.Vkontakte.Audio.GetGenres();
-            _genres.Insert(0, new VkGenre() { Title = MainResources.PopularGenresAll });
+            _genres = OvkGenres.GetAll();
+            _genres.Insert(0, new OvkGenre() { Title = MainResources.PopularGenresAll });
 
             _selectedGenre = _genres.First();
 
@@ -107,23 +107,34 @@ namespace Meridian.ViewModel.Main
 
             try
             {
-                var response = await DataService.GetPopularTracks(SelectedGenre.Id, ForeignOnly);
-                if (!token.IsCancellationRequested)
+                var firstPage = true;
+                var loaded = await DataService.GetAllPopularTracksAsync(SelectedGenre.Id, ForeignOnly, token, page =>
                 {
-                    if (response.Items != null && response.Items.Count > 0)
-                    {
-                        Tracks = response.Items;
+                    if (token.IsCancellationRequested)
+                        return;
 
-                        if (AudioService.CurrentAudio == null)
+                    if (firstPage)
+                    {
+                        firstPage = false;
+                        Tracks = new ObservableCollection<VkAudio>(page);
+                        OnTaskFinished("audio");
+
+                        if (AudioService.CurrentAudio == null && Tracks.Count > 0)
                         {
                             AudioService.CurrentAudio = Tracks.First();
                             AudioService.SetCurrentPlaylist(Tracks);
                         }
                     }
-                    else
+                    else if (Tracks != null)
                     {
-                        OnTaskError("audio", ErrorResources.LoadAudiosErrorEmpty);
+                        foreach (var track in page)
+                            Tracks.Add(track);
                     }
+                });
+
+                if (!token.IsCancellationRequested && (loaded == null || loaded.Count == 0))
+                {
+                    OnTaskError("audio", ErrorResources.LoadAudiosErrorEmpty);
                 }
             }
             catch (Exception ex)

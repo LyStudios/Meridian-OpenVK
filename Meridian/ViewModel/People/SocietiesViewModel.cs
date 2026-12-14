@@ -1,24 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
 using GalaSoft.MvvmLight.Command;
+using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Neptune.Messages;
-using VkLib.Core.Groups;
 
 namespace Meridian.ViewModel.People
 {
     public class SocietiesViewModel : ViewModelBase
     {
-        private List<VkGroup> _societies;
+        private List<OvkGroup> _societies;
 
         #region
 
-        public RelayCommand<VkGroup> GoToSocietyCommand { get; private set; }
+        public RelayCommand<OvkGroup> GoToSocietyCommand { get; private set; }
 
         #endregion
 
-        public List<VkGroup> Societies
+        public List<OvkGroup> Societies
         {
             get { return _societies; }
             set
@@ -46,7 +46,7 @@ namespace Meridian.ViewModel.People
 
         private void InitializeCommands()
         {
-            GoToSocietyCommand = new RelayCommand<VkGroup>(society =>
+            GoToSocietyCommand = new RelayCommand<OvkGroup>(society =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {

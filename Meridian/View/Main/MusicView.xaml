@@ -7,11 +7,10 @@
       xmlns:Properties="clr-namespace:Meridian.Resources.Localization"
       xmlns:controls="clr-namespace:Meridian.Controls"
       xmlns:dragDrop="clr-namespace:GongSolutions.Wpf.DragDrop;assembly=GongSolutions.Wpf.DragDrop"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:converters="clr-namespace:Meridian.Converters"
-      mc:Ignorable="d" 
-      d:DesignHeight="1024" d:DesignWidth="1024"
+      mc:Ignorable="d"
       x:Name="pageRoot"
       KeepAlive="False"
       Header="{x:Static Properties:MainResources.MainMenuMyMusic}"
@@ -27,6 +26,8 @@
         <MenuItem Header="{x:Static Properties:MainResources.HeaderMenuRefresh}" Command="{Binding RefreshCommand}"/>
         <MenuItem x:Name="LocalSearchItem" Header="{x:Static Properties:MainResources.HeaderMenuLocalSearch}"
                   Click="LocalSearchItem_OnClick"/>
+        <MenuItem Header="{x:Static Properties:MainResources.HeaderMenuDownloadCurrent}" Command="{Binding DownloadCurrentCommand}"/>
+        <MenuItem Header="{x:Static Properties:MainResources.HeaderMenuDownloadAllSongs}" Command="{Binding DownloadAllMyTracksCommand}"/>
     </layout:PageBase.HeaderMenuItems>
 
     <TabItem Header="{x:Static Properties:MainResources.TracksTab}">
@@ -38,8 +39,7 @@
                                  VirtualizingStackPanel.ScrollUnit="Pixel" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ItemContainerStyle="{StaticResource AudioListBoxItemStyle}"
                                  ItemTemplateSelector="{StaticResource AudioTemplateSelector}"
-                                 dragDrop:DragDrop.IsDragSource="True" dragDrop:DragDrop.IsDropTarget="True" dragDrop:DragDrop.DragHandler="{Binding}" dragDrop:DragDrop.DropHandler="{Binding}"
-                                 dragDrop:DragDrop.ScrollOnDrag="{Binding Main.ShowShareBar, Source={StaticResource Locator}, Converter={StaticResource InvertBoolConverter}}">
+                                 dragDrop:DragDrop.IsDragSource="True" dragDrop:DragDrop.IsDropTarget="True" dragDrop:DragDrop.DragHandler="{Binding}" dragDrop:DragDrop.DropHandler="{Binding}">
                             <i:Interaction.Behaviors>
                                 <behaviours:AutoScrollToCurrentItemBehaviour />
                             </i:Interaction.Behaviors>
@@ -78,9 +78,10 @@
                                             <ContextMenu Visibility="{Binding Converter={StaticResource AlbumContextMenuVisibilityConverter}}" Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                                                 <MenuItem Header="{x:Static Properties:MainResources.ContextMenuPlay}" Command="{Binding PlacementTarget.Tag.PlayAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                                                 <MenuItem Header="{x:Static Properties:MainResources.ContextMenuAddToNowPlaying}" Command="{Binding PlacementTarget.Tag.AddAlbumToNowPlayingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
-                                                <Separator />
-                                                <MenuItem Header="{x:Static Properties:MainResources.ContextMenuEdit}" Command="{Binding PlacementTarget.Tag.EditAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
-                                                <MenuItem Header="{x:Static Properties:MainResources.ContextMenuRemoveRadio}" Command="{Binding PlacementTarget.Tag.RemoveAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                                <MenuItem Header="{x:Static Properties:MainResources.ContextMenuDownload}" Command="{Binding PlacementTarget.Tag.DownloadAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                                <Separator Visibility="{Binding Converter={StaticResource AlbumContextMenuVisibilityConverter}, ConverterParameter=realOnly}"/>
+                                                <MenuItem Header="{x:Static Properties:MainResources.ContextMenuEdit}" Visibility="{Binding Converter={StaticResource AlbumContextMenuVisibilityConverter}, ConverterParameter=realOnly}" Command="{Binding PlacementTarget.Tag.EditAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                                <MenuItem Header="{x:Static Properties:MainResources.ContextMenuRemoveRadio}" Visibility="{Binding Converter={StaticResource AlbumContextMenuVisibilityConverter}, ConverterParameter=realOnly}" Command="{Binding PlacementTarget.Tag.RemoveAlbumCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                                             </ContextMenu>
                                         </TextBlock.ContextMenu>
                                     </TextBlock>
@@ -121,6 +122,7 @@
                                     <ContextMenu Visibility="{Binding Converter={StaticResource AlbumContextMenuVisibilityConverter}}" Style="{StaticResource CommonContextMenuStyle}" Focusable="False">
                                         <MenuItem Header="{x:Static Properties:MainResources.ContextMenuPlay}" Command="{Binding PlacementTarget.Tag.PlayArtistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                                         <MenuItem Header="{x:Static Properties:MainResources.ContextMenuAddToNowPlaying}" Command="{Binding PlacementTarget.Tag.AddArtistToNowPlayingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
+                                        <MenuItem Header="{x:Static Properties:MainResources.ContextMenuDownload}" Command="{Binding PlacementTarget.Tag.DownloadArtistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                                     </ContextMenu>
                                 </TextBlock.ContextMenu>
                             </TextBlock>

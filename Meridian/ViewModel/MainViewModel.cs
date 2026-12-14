@@ -27,9 +27,7 @@ using Meridian.ViewModel.Flyouts;
 using Meridian.ViewModel.Messages;
 using Neptune.Messages;
 using Neptune.UI.Extensions;
-using VkLib.Core.Users;
-using VkLib.Error;
-using Yandex.Metrica;
+using OpenVkNetApi.Utils;
 
 namespace Meridian.ViewModel
 {
@@ -41,9 +39,9 @@ namespace Meridian.ViewModel
             new MainMenuItem() {Group = MainResources.MainMenuLocalTitle, GroupIcon = Application.Current.Resources["DeviceIcon"], Page = "/Main.NowPlayingView", Title = MainResources.MainMenuNowPlaying, Icon = Application.Current.Resources["NowPlayingIcon"]},
 
             new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/Main.MusicView", Title = MainResources.MainMenuMyMusic},
-            
+            new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/Main.FeedView", Title = MainResources.MainMenuFeed},
+            new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/Main.PopularAudioView", Title = MainResources.MainMenuPopular},
             new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/Main.RecommendationsView", Title = MainResources.MainMenuRecommendations},
-            //new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/Main.RadioView", Title = MainResources.MainMenuRadio},
 
             new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/People.FriendsView", Title = MainResources.MainMenuFriends},
             new MainMenuItem() {Group = MainResources.MainMenuVkTitle, GroupIcon = Application.Current.Resources["VkIcon"], Page = "/People.SocietiesView", Title = MainResources.MainMenuSocieties},
@@ -59,7 +57,7 @@ namespace Meridian.ViewModel
         private ImageSource _artistImage;
         private ImageSource _trackImage;
         private bool _artRequested;
-        private VkProfile _user;
+        private OvkUser _user;
         private bool _canNavigate = true;
         private HotKeyManager _hotKeyManager;
         private bool _statusUpdated;
@@ -67,9 +65,9 @@ namespace Meridian.ViewModel
         private bool _scrobbled;
         private UIMode _currentUIMode;
         private string _lastArtist;
+        private bool _isBulkDownloading;
         private CancellationTokenSource _artCancellationToken = new CancellationTokenSource();
         private CancellationTokenSource _coverCancellationToken = new CancellationTokenSource();
-        private bool _canBroadcast;
 
         #region Commands
 
@@ -106,6 +104,8 @@ namespace Meridian.ViewModel
         public RelayCommand<VkAudio> EditAudioCommand { get; private set; }
 
         public RelayCommand<VkAudio> ShareAudioCommand { get; private set; }
+
+        public RelayCommand<Audio> DownloadAudioCommand { get; private set; }
 
         public RelayCommand<VkAudio> ShowLyricsCommand { get; private set; }
 
@@ -192,7 +192,7 @@ namespace Meridian.ViewModel
                 if (CurrentAudio != null)
                     return CurrentAudio.Title + " (" + CurrentAudio.Artist + ")";
                 else
-                    return "Meridian";
+                    return "Meridian for OpenVK";
             }
         }
 
@@ -253,7 +253,7 @@ namespace Meridian.ViewModel
             }
         }
 
-        public VkProfile User
+        public OvkUser User
         {
             get { return _user; }
             set
@@ -313,11 +313,6 @@ namespace Meridian.ViewModel
                     return a;
                 }
             }
-        }
-
-        public RadioStation CurrentRadio
-        {
-            get { return RadioService.CurrentRadio; }
         }
 
         public TimeSpan CurrentAudioPosition
@@ -532,9 +527,6 @@ namespace Meridian.ViewModel
             try
             {
                 User = await DataService.GetUserInfo();
-
-                //Track user for stats
-                await ViewModelLocator.Vkontakte.Stats.TrackVisitor();
             }
             catch (Exception ex)
             {
@@ -609,7 +601,7 @@ namespace Meridian.ViewModel
 
             RestartCommand = new RelayCommand(() =>
             {
-                Process.Start(Application.ResourceAssembly.Location);
+                ProcessHelper.RestartApplication();
                 Application.Current.Shutdown();
             });
 
@@ -632,6 +624,8 @@ namespace Meridian.ViewModel
                 flyout.FlyoutContent = new LyricsView(audio);
                 flyout.Show();
             });
+
+            DownloadAudioCommand = new RelayCommand<Audio>(audio => DownloadAudio(audio));
 
             CopyInfoCommand = new RelayCommand<Audio>(audio =>
             {
@@ -692,19 +686,13 @@ namespace Meridian.ViewModel
                     SwitchUIMode(mode);
             });
 
-            StartTrackRadioCommand = new RelayCommand<Audio>(track =>
-            {
-                RadioService.StartRadioFromSong(track.Title, track.Artist);
-                MessengerInstance.Send(new NavigateToPageMessage() { Page = "/Main.NowPlayingView" });
-            });
-
             ShowArtistInfoCommand = new RelayCommand<string>(async artist =>
             {
                 NotificationService.Notify(MainResources.NotificationLookingArtist);
 
                 try
                 {
-                    var response = await DataService.GetArtistInfo(null, artist);
+                    var response = await DataService.GetArtistInfo(artist);
                     if (response != null)
                     {
                         MessengerInstance.Send(new NavigateToPageMessage()
@@ -715,6 +703,10 @@ namespace Meridian.ViewModel
                                 {"artist", response}
                             }
                         });
+                    }
+                    else
+                    {
+                        NotificationService.Notify(MainResources.NotificationArtistNotFound);
                     }
                 }
                 catch (Exception ex)
@@ -770,9 +762,6 @@ namespace Meridian.ViewModel
             if (frame == null)
                 return;
 
-            if (Settings.Instance.SendStats)
-                YandexMetrica.ReportEvent("page" + message.Page);
-
             if (typeof(Layout.PageBase).IsAssignableFrom(type))
             {
                 var page = (Layout.PageBase)Activator.CreateInstance(type);
@@ -816,7 +805,6 @@ namespace Meridian.ViewModel
         private void OnCurrentAudioChanged(CurrentAudioChangedMessage message)
         {
             RaisePropertyChanged("CurrentAudio");
-            RaisePropertyChanged("CurrentRadio");
             RaisePropertyChanged("IsPlaying");
             RaisePropertyChanged("CurrentPlaylist");
             RaisePropertyChanged("WindowTitle");
@@ -859,12 +847,7 @@ namespace Meridian.ViewModel
                         {
                             await DataService.SetMusicStatus(CurrentAudio as VkAudio);
                         }
-                        catch (VkAccessDeniedException ex)
-                        {
-                            //ViewModelLocator.AuthService.LogOutVk();
-                            LoggingService.Log(ex);
-                        }
-                        catch (VkStatusBroadcastDisabledException ex)
+                        catch (OvkApiException ex)
                         {
                             LoggingService.Log(ex);
                         }
@@ -956,8 +939,8 @@ namespace Meridian.ViewModel
 
                 if (Settings.Instance.DownloadArtistArt)
                 {
-                    var imageUri =
-                        await DataService.GetArtistImage(CurrentAudio.Artist, Settings.Instance.ShowBackgroundArt);
+                    var imageUri = CurrentAudio.AlbumCover
+                        ?? await DataService.GetArtistImage(CurrentAudio.Artist, Settings.Instance.ShowBackgroundArt);
                     if (imageUri != null)
                     {
                         if (token.IsCancellationRequested)
@@ -1025,18 +1008,25 @@ namespace Meridian.ViewModel
                     var artist = CurrentAudio.Artist;
                     var title = CurrentAudio.Title;
 
-                    var imageUri = await DataService.GetTrackImage(artist, title);
-                    if (token.IsCancellationRequested)
-                        return;
+                    Uri imageUri = null;
 
-                    if (imageUri == null)
+                    if (CurrentAudio.AlbumCover != null)
+                        imageUri = CurrentAudio.AlbumCover;
+                    else
                     {
-                        if (Settings.Instance.DownloadArtistArt)
-                        {
-                            imageUri = await DataService.GetArtistImage(artist, Settings.Instance.ShowBackgroundArt);
+                        imageUri = await DataService.GetTrackImage(artist, title);
+                        if (token.IsCancellationRequested)
+                            return;
 
-                            if (token.IsCancellationRequested)
-                                return;
+                        if (imageUri == null)
+                        {
+                            if (Settings.Instance.DownloadArtistArt)
+                            {
+                                imageUri = await DataService.GetArtistImage(artist, Settings.Instance.ShowBackgroundArt);
+
+                                if (token.IsCancellationRequested)
+                                    return;
+                            }
                         }
                     }
 
@@ -1065,6 +1055,240 @@ namespace Meridian.ViewModel
             else
             {
                 TrackImage = null;
+            }
+        }
+
+        private static string GetAudioExtension(VkAudio vkAudio)
+        {
+            var extension = ".mp3";
+            if (!string.IsNullOrWhiteSpace(vkAudio?.Source) && Uri.TryCreate(vkAudio.Source, UriKind.Absolute, out var sourceUri))
+            {
+                var urlExt = Path.GetExtension(sourceUri.AbsolutePath);
+                if (!string.IsNullOrWhiteSpace(urlExt) &&
+                    (urlExt.Equals(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                     urlExt.Equals(".m4a", StringComparison.OrdinalIgnoreCase) ||
+                     urlExt.Equals(".ogg", StringComparison.OrdinalIgnoreCase) ||
+                     urlExt.Equals(".flac", StringComparison.OrdinalIgnoreCase) ||
+                     urlExt.Equals(".wav", StringComparison.OrdinalIgnoreCase)))
+                {
+                    extension = urlExt.ToLowerInvariant();
+                }
+            }
+
+            return extension;
+        }
+
+        private static string SanitizeFileName(string name, string fallback = "audio")
+        {
+            var cleaned = (name ?? string.Empty).Trim(' ', '-', '.');
+            if (string.IsNullOrWhiteSpace(cleaned))
+                cleaned = fallback;
+
+            foreach (var invalid in Path.GetInvalidFileNameChars())
+            {
+                cleaned = cleaned.Replace(invalid, '_');
+            }
+
+            cleaned = cleaned.TrimEnd(' ', '.');
+            if (string.IsNullOrWhiteSpace(cleaned))
+                cleaned = fallback;
+
+            if (cleaned.Length > 120)
+                cleaned = cleaned.Substring(0, 120).TrimEnd(' ', '.');
+
+            return cleaned;
+        }
+
+        private async void DownloadAudio(Audio audio)
+        {
+            var vkAudio = audio as VkAudio;
+            if (vkAudio == null)
+                return;
+
+            var extension = GetAudioExtension(vkAudio);
+            var rawFileName = SanitizeFileName(string.Format("{0} - {1}", vkAudio.Artist, vkAudio.Title));
+
+            var initialDir = !string.IsNullOrWhiteSpace(Settings.Instance.LastDownloadFolder) && Directory.Exists(Settings.Instance.LastDownloadFolder)
+                ? Settings.Instance.LastDownloadFolder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = rawFileName + extension,
+                DefaultExt = extension,
+                InitialDirectory = initialDir,
+                Filter = "Audio files (*" + extension + ")|*" + extension + "|MP3 Audio (*.mp3)|*.mp3|All files (*.*)|*.*"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            var destinationPath = dialog.FileName;
+            var chosenFolder = Path.GetDirectoryName(destinationPath);
+            if (!string.IsNullOrWhiteSpace(chosenFolder))
+            {
+                Settings.Instance.LastDownloadFolder = chosenFolder;
+                Settings.Instance.Save();
+            }
+
+            NotificationService.NotifyProgressStarted(MainResources.NotificationDownloading);
+
+            try
+            {
+                var progress = new Progress<int>(p => NotificationService.NotifyProgressSet(p));
+                var ok = await DataService.DownloadAudioAsync(vkAudio, destinationPath, progress);
+                if (ok)
+                    NotificationService.NotifyProgressFinished(MainResources.NotificationDownloaded);
+                else
+                    NotificationService.NotifyProgressFinished(MainResources.NotificationDownloadFailed);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.Log(ex);
+                NotificationService.NotifyProgressFinished(MainResources.NotificationDownloadFailed);
+            }
+        }
+
+        public async Task DownloadUserAlbumAsync(OvkAudioAlbum album, long fallbackOwnerId = 0)
+        {
+            if (album == null)
+                return;
+
+            if (_isBulkDownloading)
+            {
+                NotificationService.Notify(MainResources.NotificationDownloadAlreadyRunning);
+                return;
+            }
+
+            try
+            {
+                var ownerId = album.OwnerId != 0 ? album.OwnerId : fallbackOwnerId;
+                var albumId = album.Id > 0 ? album.Id : 0;
+                var tracks = await DataService.GetAllUserTracksAsync(albumId, ownerId);
+
+                var folderName = !string.IsNullOrWhiteSpace(album.Title) ? album.Title : MainResources.MainMenuMyMusic;
+                var albumTag = album.Id > 0 ? album.Title : null;
+                await DownloadTracksAsync(tracks, folderName, albumTag);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.Log(ex);
+                NotificationService.NotifyProgressFinished(MainResources.NotificationDownloadFailed);
+            }
+        }
+
+        public async Task DownloadTracksAsync(IEnumerable<Audio> tracks, string subfolderName = null, string albumTag = null)
+        {
+            if (_isBulkDownloading)
+            {
+                NotificationService.Notify(MainResources.NotificationDownloadAlreadyRunning);
+                return;
+            }
+
+            var list = tracks?.OfType<VkAudio>().ToList();
+            if (list == null || list.Count == 0)
+            {
+                NotificationService.Notify(MainResources.NotificationDownloadNothing);
+                return;
+            }
+
+            var initialDir = !string.IsNullOrWhiteSpace(Settings.Instance.LastDownloadFolder) && Directory.Exists(Settings.Instance.LastDownloadFolder)
+                ? Settings.Instance.LastDownloadFolder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+
+            string selectedRoot;
+            using (var folderDialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = MainResources.DownloadSelectFolder,
+                SelectedPath = initialDir,
+                ShowNewFolderButton = true
+            })
+            {
+                if (folderDialog.ShowDialog() != System.Windows.Forms.DialogResult.OK ||
+                    string.IsNullOrWhiteSpace(folderDialog.SelectedPath))
+                {
+                    return;
+                }
+
+                selectedRoot = folderDialog.SelectedPath;
+            }
+
+            Settings.Instance.LastDownloadFolder = selectedRoot;
+            Settings.Instance.Save();
+
+            var targetDirectory = selectedRoot;
+            if (!string.IsNullOrWhiteSpace(subfolderName))
+            {
+                var cleanSubfolder = SanitizeFileName(subfolderName, "Album");
+                var selectedFolderName = Path.GetFileName(selectedRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                if (!string.Equals(selectedFolderName, cleanSubfolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    targetDirectory = Path.Combine(selectedRoot, cleanSubfolder);
+                }
+            }
+
+            _isBulkDownloading = true;
+            int total = list.Count;
+            int succeeded = 0;
+
+            try
+            {
+                Directory.CreateDirectory(targetDirectory);
+
+                NotificationService.NotifyProgressStarted(string.Format(MainResources.NotificationDownloadingBatch, 1, total));
+                var usedFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                for (int i = 0; i < total; i++)
+                {
+                    var track = list[i];
+                    var extension = GetAudioExtension(track);
+                    var baseName = SanitizeFileName(string.Format("{0} - {1}", track.Artist, track.Title));
+                    var candidateName = baseName + extension;
+                    int suffix = 2;
+                    while (!usedFileNames.Add(candidateName))
+                    {
+                        candidateName = string.Format("{0} ({1}){2}", baseName, suffix++, extension);
+                    }
+
+                    var destinationPath = Path.Combine(targetDirectory, candidateName);
+                    var trackIndex = i;
+                    var basePercent = (int)((trackIndex * 100.0) / total);
+                    NotificationService.NotifyProgressSet(basePercent, string.Format(MainResources.NotificationDownloadingBatch, trackIndex + 1, total));
+
+                    try
+                    {
+                        if (File.Exists(destinationPath) && new FileInfo(destinationPath).Length > 0)
+                        {
+                            succeeded++;
+                            continue;
+                        }
+
+                        var progress = new Progress<int>(p =>
+                        {
+                            var overall = (int)Math.Min(99, ((trackIndex + (p / 100.0)) * 100.0) / total);
+                            NotificationService.NotifyProgressSet(overall);
+                        });
+
+                        uint trackNumber = track.Order > 0 ? (uint)track.Order : 0;
+                        if (await DataService.DownloadAudioAsync(track, destinationPath, progress, default(CancellationToken), albumTag, trackNumber))
+                            succeeded++;
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggingService.Log(ex);
+                    }
+                }
+
+                NotificationService.NotifyProgressFinished(string.Format(MainResources.NotificationDownloadedBatch, succeeded, total));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.Log(ex);
+                NotificationService.NotifyProgressFinished(MainResources.NotificationDownloadFailed);
+            }
+            finally
+            {
+                _isBulkDownloading = false;
             }
         }
 
@@ -1111,12 +1335,8 @@ namespace Meridian.ViewModel
                 else
                 {
                     audio.IsAddedByCurrentUser = !audio.IsAddedByCurrentUser;
-                    LoggingService.Log("Can't add/remove audio " + audio.Id + " owner: " + audio.Owner_Id + ".");
+                    LoggingService.Log("Can't add/remove audio " + audio.Id + " owner: " + audio.OwnerId + ".");
                 }
-            }
-            catch (VkCaptchaNeededException ex)
-            {
-                LikeDislikeAudio(audio, true, ex.CaptchaSid, ex.CaptchaImg);
             }
             catch (Exception ex)
             {

@@ -13,8 +13,8 @@ using Meridian.Helpers;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Meridian.ViewModel;
+using Meridian.Model;
 using Neptune.UI.Extensions;
-using VkLib.Core.Groups;
 
 namespace Meridian.Flyouts
 {
@@ -23,12 +23,12 @@ namespace Meridian.Flyouts
     /// </summary>
     public partial class AddSocietyFlyout : UserControl, INotifyPropertyChanged
     {
-        private List<VkGroup> _societies;
+        private List<OvkGroup> _societies;
         private readonly Dictionary<string, LongRunningOperation> _tasks = new Dictionary<string, LongRunningOperation>();
 
         #region Commands
 
-        public RelayCommand<VkGroup> SelectSocietyCommand { get; set; }
+        public RelayCommand<OvkGroup> SelectSocietyCommand { get; set; }
 
         #endregion
 
@@ -38,7 +38,7 @@ namespace Meridian.Flyouts
             get { return _tasks; }
         }
 
-        public List<VkGroup> Societies
+        public List<OvkGroup> Societies
         {
             get { return _societies; }
             set
@@ -63,7 +63,7 @@ namespace Meridian.Flyouts
 
         private void InitializeCommands()
         {
-            SelectSocietyCommand = new RelayCommand<VkGroup>(society =>
+            SelectSocietyCommand = new RelayCommand<OvkGroup>(society =>
             {
                 Close(society);
             });

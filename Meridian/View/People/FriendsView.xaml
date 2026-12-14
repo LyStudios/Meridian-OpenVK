@@ -36,15 +36,11 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Button Style="{StaticResource SimpleButtonStyle}" Command="{Binding DataContext.GoToFriendCommand, ElementName=pageRoot}" CommandParameter="{Binding}"
-                                 Width="120" Height="120" ToolTip="{Binding Name}">
+                                 Width="120" Height="120" ToolTip="{Binding Name}"
+                                 helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                             <Button.RenderTransform>
                                 <TranslateTransform />
                             </Button.RenderTransform>
-                            <Button.Triggers>
-                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                    <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                                </EventTrigger>
-                            </Button.Triggers>
                             <Grid x:Name="RootGrid">
                                 <Grid.RowDefinitions>
                                     <RowDefinition />

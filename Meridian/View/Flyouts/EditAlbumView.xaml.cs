@@ -3,8 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using Meridian.Controls;
 using Meridian.Resources.Localization;
+using Meridian.Model;
 using Neptune.UI.Extensions;
-using VkLib.Core.Audio;
 
 namespace Meridian.View.Flyouts
 {
@@ -13,9 +13,9 @@ namespace Meridian.View.Flyouts
     /// </summary>
     public partial class EditAlbumView : UserControl
     {
-        private VkAudioAlbum _album;
+        private OvkAudioAlbum _album;
 
-        public EditAlbumView(VkAudioAlbum album)
+        public EditAlbumView(OvkAudioAlbum album)
         {
             InitializeComponent();
 

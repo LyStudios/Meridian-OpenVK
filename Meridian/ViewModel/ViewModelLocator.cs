@@ -1,20 +1,23 @@
 ﻿using System;
-using EchonestApi;
+using DeezerLib;
 using LastFmLib;
+using Meridian.Domain;
+using Meridian.Helpers;
 using Meridian.Services;
 using Meridian.ViewModel.Main;
-using VkLib;
-using Meridian.Domain;
+using OpenVkNetApi;
 
 namespace Meridian.ViewModel
 {
     public class ViewModelLocator
     {
-        private static Lazy<MainViewModel> _main = new Lazy<MainViewModel>(() => new MainViewModel());
-        private static Lazy<NowPlayingViewModel> _nowPlaying = new Lazy<NowPlayingViewModel>(() => new NowPlayingViewModel());
-        private static readonly Vkontakte _vkontakte = new Vkontakte("2685278", "lxhD8OD7dMsqtXIm5IUY", "5.92", "KateMobileAndroid/51.2 lite-443 (Android 4.4.2; SDK 19; x86; unknown Android SDK built for x86; en)");
+        private static readonly Lazy<MainViewModel> _main = new Lazy<MainViewModel>(() => new MainViewModel());
+        private static readonly Lazy<NowPlayingViewModel> _nowPlaying = new Lazy<NowPlayingViewModel>(() => new NowPlayingViewModel());
+        private static readonly Lazy<OpenVkApi> _vkontakte = new Lazy<OpenVkApi>(() =>
+            new OpenVkApi(OpenVkUrlHelper.NormalizeInstanceUrl(Settings.Instance.InstanceAddress)));
         private static readonly LastFm _lastFm = new LastFm("a012acc1e5f8a61bc7e58238ce3021d8", "86776d4f43a72633fb37fb28713a7798");
-        private static readonly Echonest _echonest = new Echonest("RSKOILYE1AHENGSO8");
+        private static readonly Deezer _deezer = new Deezer("229622", "da90d8606bf99c8e1b403a80e03aefa3");
+        private static readonly UpdateService _updateService = new UpdateService();
 
         public static MainViewModel Main
         {
@@ -26,9 +29,9 @@ namespace Meridian.ViewModel
             get { return _nowPlaying.Value; }
         }
 
-        public static Vkontakte Vkontakte
+        public static OpenVkApi Vkontakte
         {
-            get { return _vkontakte; }
+            get { return _vkontakte.Value; }
         }
 
         public static LastFm LastFm
@@ -36,9 +39,21 @@ namespace Meridian.ViewModel
             get { return _lastFm; }
         }
 
-        public static Echonest Echonest
+        public static Deezer Deezer
         {
-            get { return _echonest; }
+            get { return _deezer; }
+        }
+
+        public static UpdateService UpdateService
+        {
+            get { return _updateService; }
+        }
+
+        public static void ConfigureInstance(string instanceUrl)
+        {
+            var normalized = OpenVkUrlHelper.NormalizeInstanceUrl(instanceUrl);
+            Settings.Instance.InstanceAddress = normalized;
+            Vkontakte.SetBaseUrl(normalized);
         }
 
         public ViewModelLocator()

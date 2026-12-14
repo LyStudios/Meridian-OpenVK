@@ -5,14 +5,13 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:controls="clr-namespace:Meridian.Controls"
       xmlns:converters="clr-namespace:Meridian.Converters"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:helpers="clr-namespace:Meridian.Helpers"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
       xmlns:layout="clr-namespace:Meridian.Layout"
       xmlns:behaviours1="clr-namespace:Neptune.UI.Desktop.Behaviours;assembly=Neptune.Desktop"
       mc:Ignorable="d" 
-      d:DesignHeight="600" d:DesignWidth="600"
       Header="{Binding Header}"
       x:Name="pageRoot">
 
@@ -50,15 +49,11 @@
         </Style>
 
         <DataTemplate x:Key="AlbumTemplate">
-            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Name}" Command="{Binding DataContext.GoToAlbumCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}">
+            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Title}" Command="{Binding DataContext.GoToAlbumCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}"
+                    helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                 <Button.RenderTransform>
                     <TranslateTransform />
                 </Button.RenderTransform>
-                <Button.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                    </EventTrigger>
-                </Button.Triggers>
                 <Grid x:Name="RootGrid">
                     <Grid.RowDefinitions>
                         <RowDefinition />
@@ -67,27 +62,24 @@
                     <Grid Grid.RowSpan="2">
                         <Rectangle Fill="{DynamicResource AccentBrush}"/>
                         <Image Source="/Resources/Images/cover_default.png" Margin="25,25,25,40" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageLarge}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding CoverUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                     </Grid>
                     <Rectangle Grid.Row="1" Fill="Black" Opacity="0.8" />
                     <StackPanel Grid.Row="1">
-                        <TextBlock Text="{Binding Artist}" FontWeight="Normal" FontSize="11" Margin="5,3,5,0" TextTrimming="CharacterEllipsis" Opacity="0.8" Foreground="White"/>
-                        <TextBlock Text="{Binding Name}" FontFamily="Segoe UI SemiLight"  FontSize="12" Margin="5,-2,5,7" TextTrimming="CharacterEllipsis" Foreground="White"/>
+                        <TextBlock Text="{Binding Description}" FontWeight="Normal" FontSize="11" Margin="5,3,5,0" TextTrimming="CharacterEllipsis" Opacity="0.8" Foreground="White"
+                                   Visibility="{Binding Description, Converter={StaticResource NullToVisibilityConverter}}"/>
+                        <TextBlock Text="{Binding Title}" FontFamily="Segoe UI SemiLight" FontSize="12" Margin="5,2,5,7" TextTrimming="CharacterEllipsis" Foreground="White"/>
                     </StackPanel>
                 </Grid>
             </Button>
         </DataTemplate>
 
         <DataTemplate x:Key="LocalAlbumTemplate">
-            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Title}" Command="{Binding DataContext.GoToLocalAlbumCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}">
+            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Title}" Command="{Binding DataContext.GoToLocalAlbumCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}"
+                    helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                 <Button.RenderTransform>
                     <TranslateTransform />
                 </Button.RenderTransform>
-                <Button.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                    </EventTrigger>
-                </Button.Triggers>
                 <Grid x:Name="RootGrid">
                     <Grid.RowDefinitions>
                         <RowDefinition />
@@ -142,15 +134,11 @@
 
 
         <DataTemplate x:Key="ArtistTemplate">
-            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Name}" Command="{Binding DataContext.GoToArtistCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}">
+            <Button Style="{StaticResource SimpleButtonStyle}" Width="120" Height="120" ToolTip="{Binding Name}" Command="{Binding DataContext.GoToArtistCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}}" CommandParameter="{Binding}"
+                    helpers:ItemEntranceAnimation.Storyboard="{StaticResource FriendLoadAnim}">
                 <Button.RenderTransform>
                     <TranslateTransform />
                 </Button.RenderTransform>
-                <Button.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <BeginStoryboard Storyboard="{StaticResource FriendLoadAnim}" />
-                    </EventTrigger>
-                </Button.Triggers>
                 <Grid x:Name="RootGrid">
                     <Grid.RowDefinitions>
                         <RowDefinition />
@@ -159,7 +147,7 @@
                     <Grid Grid.RowSpan="2">
                         <Rectangle Fill="{DynamicResource AccentBrush}"/>
                         <Image Source="/Resources/Images/cover_default.png" Margin="25,25,25,40" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageLarge}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                     </Grid>
                     <Rectangle Grid.Row="1" Fill="Black" Opacity="0.8" />
                     <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{Binding Name}" FontWeight="Normal" FontSize="11" Foreground="White" TextWrapping="Wrap"

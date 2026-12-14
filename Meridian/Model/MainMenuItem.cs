@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Meridian.Model
+﻿namespace Meridian.Model
 {
     public class MainMenuItem
     {
@@ -28,11 +26,5 @@ namespace Meridian.Model
         /// Icon
         /// </summary>
         public object Icon { get; set; }
-    }
-
-
-    public class MenuItemsCollection : List<MainMenuItem>
-    {
-
     }
 }

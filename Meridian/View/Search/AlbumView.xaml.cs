@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls.Primitives;
-using LastFmLib.Core.Album;
 using Meridian.Controls;
+using Meridian.Model;
 using Meridian.ViewModel;
 using Meridian.ViewModel.Search;
 
@@ -24,7 +24,7 @@ namespace Meridian.View.Search
 
         public override void OnNavigatedTo()
         {
-            var album = (LastFmAlbum)NavigationContext.Parameters["album"];
+            var album = (OvkAudioAlbum)NavigationContext.Parameters["album"];
             _viewModel.Album = album;
 
             _viewModel.Activate();

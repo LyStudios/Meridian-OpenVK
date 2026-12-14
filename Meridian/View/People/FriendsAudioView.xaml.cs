@@ -4,7 +4,6 @@ using Meridian.Controls;
 using Meridian.Model;
 using Meridian.ViewModel;
 using Meridian.ViewModel.People;
-using VkLib.Core.Users;
 
 namespace Meridian.View.People
 {
@@ -25,7 +24,7 @@ namespace Meridian.View.People
 
         public override void OnNavigatedTo()
         {
-            var friend = (VkProfile)NavigationContext.Parameters["friend"];
+            var friend = (OvkUser)NavigationContext.Parameters["friend"];
             _viewModel.SelectedFriend = friend;
 
             _viewModel.Activate();

@@ -5,8 +5,6 @@ using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using GalaSoft.MvvmLight.Command;
-using LastFmLib.Core.Album;
-using LastFmLib.Core.Artist;
 using Meridian.Controls;
 using Meridian.Model;
 using Meridian.Services;
@@ -20,14 +18,14 @@ namespace Meridian.ViewModel.Search
     {
         private const int MAX_TRACKS_COUNT = 100;
 
-        private LastFmArtist _artist;
+        private OvkArtist _artist;
         private List<VkAudio> _tracks;
         private List<VkAudio> _allTracks;
-        private List<LastFmAlbum> _albums;
-        private List<LastFmAlbum> _allAlbums;
-        private List<LastFmArtist> _similarArtists;
+        private List<OvkAudioAlbum> _albums;
+        private List<OvkAudioAlbum> _allAlbums;
+        private List<OvkArtist> _similarArtists;
         private ImageSource _artistImage;
-        private List<string> _tags; 
+        private List<string> _tags;
 
         #region Commands
 
@@ -37,15 +35,15 @@ namespace Meridian.ViewModel.Search
 
         public RelayCommand ShowAllAlbumsCommand { get; private set; }
 
-        public RelayCommand<LastFmAlbum> GoToAlbumCommand { get; private set; }
+        public RelayCommand<OvkAudioAlbum> GoToAlbumCommand { get; private set; }
 
-        public RelayCommand<LastFmArtist> GoToArtistCommand { get; private set; }
+        public RelayCommand<OvkArtist> GoToArtistCommand { get; private set; }
 
         public RelayCommand ShareCommand { get; private set; }
 
         #endregion
 
-        public LastFmArtist Artist
+        public OvkArtist Artist
         {
             get { return _artist; }
             set { Set(ref _artist, value); }
@@ -63,19 +61,19 @@ namespace Meridian.ViewModel.Search
             set { Set(ref _allTracks, value); }
         }
 
-        public List<LastFmAlbum> Albums
+        public List<OvkAudioAlbum> Albums
         {
             get { return _albums; }
             set { Set(ref _albums, value); }
         }
 
-        public List<LastFmAlbum> AllAlbums
+        public List<OvkAudioAlbum> AllAlbums
         {
             get { return _allAlbums; }
             set { Set(ref _allAlbums, value); }
         }
 
-        public List<LastFmArtist> SimilarArtists
+        public List<OvkArtist> SimilarArtists
         {
             get { return _similarArtists; }
             set { Set(ref _similarArtists, value); }
@@ -101,7 +99,7 @@ namespace Meridian.ViewModel.Search
         {
             get
             {
-                if (_tags != null)
+                if (_tags != null && _tags.Count > 0)
                     return string.Join(", ", _tags);
 
                 return null;
@@ -117,7 +115,7 @@ namespace Meridian.ViewModel.Search
         {
             LoadTopTracks();
             LoadAlbums();
-            LoadInfo();
+            LoadRelatedArtists();
             GetArtistImage();
         }
 
@@ -153,8 +151,7 @@ namespace Meridian.ViewModel.Search
                 });
             });
 
-
-            GoToAlbumCommand = new RelayCommand<LastFmAlbum>(album =>
+            GoToAlbumCommand = new RelayCommand<OvkAudioAlbum>(album =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {
@@ -166,7 +163,7 @@ namespace Meridian.ViewModel.Search
                 });
             });
 
-            GoToArtistCommand = new RelayCommand<LastFmArtist>(artist =>
+            GoToArtistCommand = new RelayCommand<OvkArtist>(artist =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {
@@ -181,7 +178,7 @@ namespace Meridian.ViewModel.Search
             ShareCommand = new RelayCommand(() =>
             {
                 var shareViewModel = new ShareViewModel();
-                if (Tracks != null && Tracks.Count > 0)
+                if (AllTracks != null && AllTracks.Count > 0)
                 {
                     foreach (var track in AllTracks.Take(15))
                     {
@@ -189,10 +186,14 @@ namespace Meridian.ViewModel.Search
                     }
                 }
 
-                if (File.Exists(App.Root + "/Cache/artists/" + Artist.Name + ".jpg"))
+                if (Artist != null)
                 {
-                    shareViewModel.ImagePath = App.Root + "/Cache/artists/" + Artist.Name + ".jpg";
-                    shareViewModel.Image = new BitmapImage(new Uri(shareViewModel.ImagePath));
+                    var cachedPath = Path.Combine(App.Root, "Cache", "artists", CacheService.GetSafeFileName(Artist.Name + "_big.jpg"));
+                    if (File.Exists(cachedPath))
+                    {
+                        shareViewModel.ImagePath = cachedPath;
+                        shareViewModel.Image = new BitmapImage(new Uri(shareViewModel.ImagePath));
+                    }
                 }
 
                 var flyout = new FlyoutControl();
@@ -203,21 +204,53 @@ namespace Meridian.ViewModel.Search
             });
         }
 
-
         private async void LoadTopTracks()
         {
+            if (Artist == null)
+                return;
+
             IsWorking = true;
 
             try
             {
-                var tracks =
-                    await DataService.GetArtistTopTracks(Artist.Mbid, Artist.Name, MAX_TRACKS_COUNT);
-                if (tracks != null)
+                var tracks = await DataService.GetArtistTopTracks(Artist.Name, Artist.DeezerId, MAX_TRACKS_COUNT);
+                if (tracks != null && tracks.Count > 0)
                 {
                     for (var i = 0; i < tracks.Count; i++)
                         tracks[i].Order = i + 1;
-                    _allTracks = tracks;
+
+                    AllTracks = tracks;
                     Tracks = tracks.Take(5).ToList();
+
+                    var genreTitles = tracks
+                        .Where(t => t.GenreId > 0)
+                        .Select(t => OvkGenres.GetTitleById(t.GenreId))
+                        .Where(t => !string.IsNullOrWhiteSpace(t))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Take(5)
+                        .ToList();
+
+                    if (genreTitles.Count > 0)
+                        Tags = genreTitles;
+
+                    if (SimilarArtists == null || SimilarArtists.Count == 0)
+                    {
+                        var related = ExtractCollaboratingArtists(tracks, Artist.Name);
+                        if (related.Count > 0)
+                            SimilarArtists = related;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(Artist.ImageUrl))
+                    {
+                        var trackCover = tracks.Select(t => t.AlbumCover?.AbsoluteUri).FirstOrDefault(u => !string.IsNullOrWhiteSpace(u));
+                        if (!string.IsNullOrWhiteSpace(trackCover))
+                        {
+                            Artist.ImageUrl = trackCover;
+                            RaisePropertyChanged("Artist");
+                            if (ArtistImage == null)
+                                GetArtistImage();
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -226,17 +259,71 @@ namespace Meridian.ViewModel.Search
             }
 
             IsWorking = false;
+        }
+
+        private static List<OvkArtist> ExtractCollaboratingArtists(IEnumerable<VkAudio> tracks, string currentArtistName)
+        {
+            var result = new Dictionary<string, OvkArtist>(StringComparer.OrdinalIgnoreCase);
+            var separators = new[] { ", ", " feat. ", " feat ", " ft. ", " Feat. ", " Feat ", " Ft. ", " & ", " x " };
+
+            foreach (var track in tracks)
+            {
+                if (string.IsNullOrWhiteSpace(track.Artist))
+                    continue;
+
+                var parts = track.Artist.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length <= 1)
+                    continue;
+
+                foreach (var raw in parts)
+                {
+                    var name = raw.Trim();
+                    if (string.IsNullOrWhiteSpace(name) ||
+                        string.Equals(name, currentArtistName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (!result.ContainsKey(name))
+                    {
+                        result[name] = new OvkArtist
+                        {
+                            Name = name,
+                            ImageUrl = track.AlbumCover?.AbsoluteUri
+                        };
+                    }
+                }
+            }
+
+            return result.Values.Take(10).ToList();
         }
 
         private async void LoadAlbums()
         {
+            if (Artist == null)
+                return;
+
             IsWorking = true;
 
             try
             {
-                _allAlbums = await DataService.GetArtistAlbums(Artist.Mbid, Artist.Name);
-                if (_allAlbums != null && _allAlbums.Count > 0)
-                    Albums = _allAlbums.Take(10).ToList();
+                AllAlbums = await DataService.GetArtistAlbums(Artist.Name, Artist.DeezerId);
+                if (AllAlbums != null && AllAlbums.Count > 0)
+                {
+                    Albums = AllAlbums.Take(10).ToList();
+
+                    if (string.IsNullOrWhiteSpace(Artist.ImageUrl))
+                    {
+                        var albumCover = AllAlbums.Select(a => a.CoverUrl).FirstOrDefault(u => !string.IsNullOrWhiteSpace(u));
+                        if (!string.IsNullOrWhiteSpace(albumCover))
+                        {
+                            Artist.ImageUrl = albumCover;
+                            RaisePropertyChanged("Artist");
+                            if (ArtistImage == null)
+                                GetArtistImage();
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -246,28 +333,21 @@ namespace Meridian.ViewModel.Search
             IsWorking = false;
         }
 
-        private async void LoadInfo()
+        private async void LoadRelatedArtists()
         {
-            IsWorking = true;
+            if (Artist == null || string.IsNullOrWhiteSpace(Artist.DeezerId))
+                return;
 
             try
             {
-                var info = await DataService.GetArtistInfo(Artist.Mbid, Artist.Name);
-                if (info != null)
-                {
-                    //info.Bio = ProccessBio(info.Bio);
-                    if (info.SimilarArtists != null)
-                        SimilarArtists = info.SimilarArtists.ToList();
-                    Artist = info;
-                    Tags = info.TopTags;
-                }
+                var related = await DataService.GetRelatedArtists(Artist.DeezerId);
+                if (related != null && related.Count > 0)
+                    SimilarArtists = related.Take(10).ToList();
             }
             catch (Exception ex)
             {
                 LoggingService.Log(ex);
             }
-
-            IsWorking = false;
         }
 
         private async void GetArtistImage()
@@ -277,18 +357,25 @@ namespace Meridian.ViewModel.Search
 
             try
             {
-                var cachedImage = await CacheService.GetCachedImage("artists/" + CacheService.GetSafeFileName(Artist.Name + "_big.jpg"));
+                var cacheKey = "artists/" + CacheService.GetSafeFileName(Artist.Name + "_big.jpg");
+                var cachedImage = await CacheService.GetCachedImage(cacheKey);
                 if (cachedImage != null)
                 {
                     ArtistImage = cachedImage;
                     return;
                 }
 
-                var imageUri = await DataService.GetArtistImage(Artist.Name, true);
+                Uri imageUri = null;
+                var preferredUrl = !string.IsNullOrWhiteSpace(Artist.ImageLargeUrl) ? Artist.ImageLargeUrl : Artist.ImageUrl;
+                if (!string.IsNullOrWhiteSpace(preferredUrl))
+                    Uri.TryCreate(preferredUrl, UriKind.Absolute, out imageUri);
+
+                if (imageUri == null)
+                    imageUri = await DataService.GetArtistImage(Artist.Name, true);
+
                 if (imageUri != null)
                 {
-                    cachedImage = await CacheService.CacheImage(imageUri.OriginalString, "artists/" + CacheService.GetSafeFileName(Artist.Name + "_big.jpg"));
-
+                    cachedImage = await CacheService.CacheImage(imageUri.OriginalString, cacheKey);
                     ArtistImage = cachedImage;
                     return;
                 }

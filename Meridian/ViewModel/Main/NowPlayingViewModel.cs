@@ -135,7 +135,7 @@ namespace Meridian.ViewModel.Main
 
                 if (Settings.Instance.DownloadArtistArt)
                 {
-                    var imageUri = await DataService.GetArtistImage(audio.Artist, true);
+                    var imageUri = audio.AlbumCover ?? await DataService.GetArtistImage(audio.Artist, true);
                     if (imageUri != null)
                     {
                         if (token.IsCancellationRequested)

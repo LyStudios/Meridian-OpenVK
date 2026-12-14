@@ -1,8 +1,9 @@
-﻿using System.Diagnostics;
-using System.Linq;
+﻿using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Meridian.Controls;
+using Meridian.Domain;
+using Meridian.Helpers;
 using Meridian.ViewModel;
 using Neptune.UI.Extensions;
 
@@ -29,8 +30,10 @@ namespace Meridian.View.Flyouts
 
         private void GoToPostButton_OnClick(object sender, RoutedEventArgs e)
         {
-            var url = "http://vk.com/wall" + ViewModelLocator.Vkontakte.AccessToken.UserId + "_" + _postId;
-            Process.Start(url);
+            var baseUrl = OpenVkUrlHelper.NormalizeInstanceUrl(Domain.Settings.Instance.InstanceAddress);
+            var userId = Domain.Settings.Instance.AccessToken?.UserId ?? 0;
+            var url = string.Format("{0}/wall{1}_{2}", baseUrl, userId, _postId);
+            ProcessHelper.OpenUrl(url);
 
             Close();
         }

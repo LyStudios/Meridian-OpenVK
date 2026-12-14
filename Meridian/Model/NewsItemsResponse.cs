@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using VkLib.Core.News;
 
 namespace Meridian.Model
 {

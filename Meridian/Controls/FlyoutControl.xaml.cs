@@ -37,7 +37,6 @@ namespace Meridian.Controls
             set { SetValue(FlyoutContentTemplateProperty, value); }
         }
 
-        public delegate void ClosedEventHandler(object result);
         public event ClosedEventHandler Closed;
 
         public FlyoutControl()

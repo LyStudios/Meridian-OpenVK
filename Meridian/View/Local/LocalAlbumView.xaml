@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:controls="clr-namespace:Meridian.Controls"
       mc:Ignorable="d" 
@@ -30,6 +30,9 @@
 
         <!-- Background art -->
         <Grid x:Name="BackgroundArtGrid" Grid.RowSpan="2" MaxWidth="800" MaxHeight="800" Margin="0,85,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="True" Opacity="0.4">
+            <Grid.CacheMode>
+                <BitmapCache EnableClearType="False" RenderAtScale="0.5" SnapsToDevicePixels="False"/>
+            </Grid.CacheMode>
             <Grid.OpacityMask>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Offset="0.5" Color="White"/>

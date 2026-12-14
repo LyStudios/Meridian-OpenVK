@@ -5,22 +5,21 @@ using System.Threading.Tasks;
 using GalaSoft.MvvmLight.Messaging;
 using LastFmLib;
 using Meridian.Domain;
+using Meridian.Helpers;
 using Meridian.Model;
+using Meridian.Resources.Localization;
 using Meridian.ViewModel;
 using Meridian.ViewModel.Messages;
 using Neptune.Messages;
-using VkLib;
-using VkLib.Auth;
-using VkLib.Core.Auth;
+using OpenVkNetApi;
 
 namespace Meridian.Services
 {
     public static class AccountManager
     {
-        private static readonly Vkontakte _vkontakte;
         private static readonly LastFm _lastFm;
-        private const VkScopeSettings ScopeSettings = VkScopeSettings.CanAccessAudios | VkScopeSettings.CanAccessVideos | VkScopeSettings.CanAccessFriends |
-                      VkScopeSettings.CanAccessGroups | VkScopeSettings.CanAccessWall | VkScopeSettings.CanAccessStatus | VkScopeSettings.CanAccessPhotos;
+
+        private static OpenVkApi Api => ViewModelLocator.Vkontakte;
 
         public static List<Account> Accounts
         {
@@ -29,78 +28,123 @@ namespace Meridian.Services
 
         static AccountManager()
         {
-            _vkontakte = ViewModelLocator.Vkontakte;
             _lastFm = ViewModelLocator.LastFm;
-
             Initialize();
         }
 
         private static void Initialize()
         {
             if (!Accounts.Any(a => a is VkAccount))
-                Accounts.Add(new VkAccount());
+                Accounts.Add(new VkAccount { Id = "vk", Title = MainResources.SettingsAccountsVk });
 
             if (!Accounts.Any(a => a is LastFmAccount))
-                Accounts.Add(new LastFmAccount());
+                Accounts.Add(new LastFmAccount { Id = "lastfm", Title = MainResources.SettingsAccountsLastFm });
         }
 
-        public static async Task LoginVk(string login, string password)
+        public static void RestoreSession()
         {
-            var token = await _vkontakte.Auth.Login(login, password);
-            if (token == null || token.Token == null)
+            var token = Settings.Instance.AccessToken;
+            var instanceUrl = OpenVkUrlHelper.NormalizeInstanceUrl(
+                !string.IsNullOrWhiteSpace(token?.InstanceUrl)
+                    ? token.InstanceUrl
+                    : Settings.Instance.InstanceAddress);
+
+            ViewModelLocator.ConfigureInstance(instanceUrl);
+
+            if (token != null && !token.HasExpired)
             {
-                throw new ArgumentException("AccessToken is empty");
+                Api.SetAccessToken(token.Token);
             }
             else
             {
-                Settings.Instance.AccessToken = token;
-                Settings.Instance.Save();
+                Api.SetAccessToken(null);
+            }
+        }
 
-                var p = _vkontakte.LoginParams ?? new Dictionary<string, string>()
+        public static async Task LoginVk(string instanceUrl, string login, string password, string twoFactorCode = null)
+        {
+            var normalizedInstance = OpenVkUrlHelper.NormalizeInstanceUrl(instanceUrl);
+            ViewModelLocator.ConfigureInstance(normalizedInstance);
+
+            var auth = await Api.AuthorizeAsync(
+                login,
+                password,
+                clientName: "Meridian for OpenVK",
+                twoFactorCode: string.IsNullOrWhiteSpace(twoFactorCode) ? null : twoFactorCode.Trim());
+
+            if (auth == null || string.IsNullOrWhiteSpace(auth.AccessToken))
+            {
+                throw new ArgumentException("AccessToken is empty");
+            }
+
+            long userId = auth.UserId;
+            if (userId == 0)
+            {
+                try
                 {
-                    ["version"] = "4.11.1",
-                    ["func_v"] = "5"
-                };
-
-                p["userId"] = token.UserId.ToString();
-
-                await _vkontakte.Execute.GetBaseData(p);
-
-                Messenger.Default.Send(new LoginMessage() { Type = LoginType.LogIn, Service = "vk" });
+                    var profile = await Api.Account.GetProfileInfoAsync();
+                    if (profile != null)
+                        userId = profile.Id;
+                }
+                catch (Exception ex)
+                {
+                    LoggingService.Log(ex);
+                }
             }
+
+            var expires = auth.ExpiresIn > 0
+                ? DateTime.UtcNow.AddSeconds(auth.ExpiresIn)
+                : DateTime.MaxValue;
+
+            var token = new OvkAccessToken
+            {
+                Token = auth.AccessToken,
+                UserId = userId,
+                InstanceUrl = normalizedInstance,
+                ExpiresIn = expires
+            };
+
+            SetLoginVk(token);
         }
 
-        public static void SetLoginVk(AccessToken token)
+        public static void SetLoginVk(OvkAccessToken token)
         {
-            if (token == null || token.Token == null)
+            if (token == null || string.IsNullOrWhiteSpace(token.Token))
             {
                 throw new ArgumentException("AccessToken is empty");
             }
-            else
-            {
-                _vkontakte.AccessToken = token;
-                Settings.Instance.AccessToken = token;
-                Settings.Instance.Save();
-                Messenger.Default.Send(new LoginMessage() { Type = LoginType.LogIn, Service = "vk" });
-            }
+
+            var instanceUrl = OpenVkUrlHelper.NormalizeInstanceUrl(
+                !string.IsNullOrWhiteSpace(token.InstanceUrl)
+                    ? token.InstanceUrl
+                    : Settings.Instance.InstanceAddress);
+
+            token.InstanceUrl = instanceUrl;
+            ViewModelLocator.ConfigureInstance(instanceUrl);
+            Api.SetAccessToken(token.Token);
+
+            Settings.Instance.AccessToken = token;
+            Settings.Instance.Save();
+
+            Messenger.Default.Send(new LoginMessage() { Type = LoginType.LogIn, Service = "vk" });
         }
 
         public static async Task LoginLastFm(string login, string password)
         {
-            var result = await _lastFm.Auth.GetMobileSession(login, password);
+            var lastFm = ViewModelLocator.LastFm;
+
+            var result = await lastFm.Auth.GetMobileSession(login, password);
             if (result == null || result.Key == null)
             {
                 throw new ArgumentException("Session key is empty");
             }
-            else
-            {
-                _lastFm.SessionKey = result.Key;
-                Settings.Instance.LastFmUsername = result.Username;
-                Settings.Instance.LastFmSession = result.Key;
-                Settings.Instance.Save();
 
-                Messenger.Default.Send(new LoginMessage() { Type = LoginType.LogIn, Service = "lastfm" });
-            }
+            _lastFm.SessionKey = result.Key;
+            Settings.Instance.LastFmUsername = result.Username;
+            Settings.Instance.LastFmSession = result.Key;
+            Settings.Instance.Save();
+
+            Messenger.Default.Send(new LoginMessage() { Type = LoginType.LogIn, Service = "lastfm" });
         }
 
         public static void LogoutLastFm()
@@ -119,9 +163,8 @@ namespace Meridian.Services
             AudioService.SetCurrentPlaylist(null);
             AudioService.Clear();
 
-            _vkontakte.AccessToken.Token = null;
-            _vkontakte.AccessToken.UserId = 0;
-            _vkontakte.AccessToken.ExpiresIn = DateTime.MinValue;
+            Api.SetAccessToken(null);
+            DataService.ClearArtworkCache();
 
             Settings.Instance.AccessToken = null;
             Settings.Instance.Save();

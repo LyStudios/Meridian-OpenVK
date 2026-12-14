@@ -26,18 +26,34 @@
         <TextBlock Text="{x:Static localization:MainResources.SettingsMenuAbout}" FontSize="28" FontWeight="Thin" Margin="24,10,0,15" Foreground="{DynamicResource ForegroundBrush}"/>
         <Rectangle Height="1" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Fill="{DynamicResource ForegroundBrush}" SnapsToDevicePixels="True" Margin="0,0,0,0" Opacity="0.15"/>
         <StackPanel Grid.Row="1" Margin="24,20,0,0" >
-            <TextBlock Text="Meridian Desktop for OpenVK" Foreground="{DynamicResource ForegroundBrush}"/>
-            <TextBlock Foreground="{DynamicResource ForegroundBrush}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Data="{StaticResource VkIcon}" Fill="{DynamicResource AccentBrush}" Width="24" Height="24" Stretch="Uniform" Margin="0,0,10,0"/>
+                <TextBlock Text="Meridian for OpenVK" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+            </StackPanel>
+            <TextBlock Foreground="{DynamicResource ForegroundBrush}" Margin="0,4,0,0">
                 <Run Text="Version:" />
                 <Run Text="{Binding Version, Mode=OneWay}" />
-                <Run Text="beta" />
             </TextBlock>
-            <TextBlock Text="Copyright © Artem Shuba 2020" Foreground="{DynamicResource ForegroundBrush}"/>
-            <TextBlock Text="Copyright © LeenzeryDev 2024" Foreground="{DynamicResource ForegroundBrush}"/>
-            
-            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-                <TextBlock TextWrapping="Wrap" Text="Recommendations and radio are powered by the" HorizontalAlignment="Left" Foreground="{DynamicResource ForegroundBrush}"/>
-                <TextBlock Name="EchonestLink" Margin="4,0,0,0" TextWrapping="Wrap" Text="www.echonest.com" HorizontalAlignment="Left" ToolTip="http://www.echonest.com" MouseLeftButtonUp="EchonestLink_OnMouseLeftButtonUp">
+            <TextBlock Text="Original Meridian © Artem Shuba 2011–2020" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.8" Margin="0,4,0,0"/>
+            <TextBlock Text="OpenVK port © LyStudios / LeenzeryDev 2024–2026" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.8"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <TextBlock Text="Powered by" Foreground="{DynamicResource ForegroundBrush}"/>
+                <TextBlock Name="OpenVkLink" Margin="4,0,0,0" Text="OpenVK" ToolTip="https://openvk.org" MouseLeftButtonUp="OpenVkLink_OnMouseLeftButtonUp">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="TextDecorations" Value="Underline"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="&amp;" Margin="4,0,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
+                <TextBlock Name="OpenVkNetApiLink" Margin="4,0,0,0" Text="OpenVkNetApi" ToolTip="https://github.com/LyStudios/OpenVkNetApi" MouseLeftButtonUp="OpenVkNetApiLink_OnMouseLeftButtonUp">
                     <TextBlock.Style>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="Cursor" Value="Hand"/>
@@ -52,9 +68,26 @@
                 </TextBlock>
             </StackPanel>
 
-            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                <TextBlock TextWrapping="Wrap" Text="The information about artists and albums is provided by the" HorizontalAlignment="Left" Foreground="{DynamicResource ForegroundBrush}"/>
-                <TextBlock Name="LastFmLink" Margin="4,0,0,0" TextWrapping="Wrap" Text="Last.FM" HorizontalAlignment="Left" ToolTip="http://last.fm" MouseLeftButtonUp="LastFmLink_OnMouseLeftButtonUp">
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <TextBlock Text="Source code:" Foreground="{DynamicResource ForegroundBrush}"/>
+                <TextBlock Name="SiteLink" Margin="4,0,0,0" Text="GitHub (LyStudios/Meridian-OpenVK)" ToolTip="https://github.com/LyStudios/Meridian-OpenVK" MouseLeftButtonUp="SiteLink_OnMouseLeftButtonUp">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="TextDecorations" Value="Underline"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <TextBlock TextWrapping="Wrap" Text="Scrobbling is powered by" HorizontalAlignment="Left" Foreground="{DynamicResource ForegroundBrush}"/>
+                <TextBlock Name="LastFmLink" Margin="4,0,0,0" TextWrapping="Wrap" Text="Last.FM" HorizontalAlignment="Left" ToolTip="https://last.fm" MouseLeftButtonUp="LastFmLink_OnMouseLeftButtonUp">
                     <TextBlock.Style>
                         <Style TargetType="{x:Type TextBlock}">
                             <Setter Property="Cursor" Value="Hand"/>
@@ -69,13 +102,8 @@
                 </TextBlock>
             </StackPanel>
             <StackPanel Orientation="Horizontal">
-                <Image Source="/Resources/Images/echonest_logo_light.gif" Stretch="Uniform" Width="120" HorizontalAlignment="Left" Margin="0,5,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <Image Source="/Resources/Images/lastfm_logo.gif" Stretch="UniformToFill" Width="60" HorizontalAlignment="Left" Margin="10,5,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Image Source="/Resources/Images/lastfm_logo.gif" Stretch="UniformToFill" Width="60" HorizontalAlignment="Left" Margin="0,5,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
             </StackPanel>
-
-            <TextBlock Text="{x:Static localization:MainResources.AboutTellFriendsTitle}" Margin="0,20,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
-            <Button Style="{StaticResource CommonButtonStyle}" HorizontalAlignment="Left" Content="{x:Static localization:MainResources.AboutTellFriends}" Margin="0,5,0,0"
-                    Command="{Binding TellCommand}"/>
         </StackPanel>
     </Grid>
 </Page>

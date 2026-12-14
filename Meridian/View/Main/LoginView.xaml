@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Neptune.UI.Behaviours;assembly=Neptune.Desktop"
       xmlns:controls="clr-namespace:Meridian.Controls"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
@@ -29,10 +29,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition />
                                 </Grid.ColumnDefinitions>
-                                <ContentControl x:Name="VkIcon" Foreground="{TemplateBinding Foreground}" Margin="0,2,15,0" Width="25" Height="25">
+                                <ContentControl x:Name="VkIcon" Foreground="{TemplateBinding Foreground}" Margin="0,2,15,0" Width="18" Height="18">
                                     <ContentControl.Template>
                                         <ControlTemplate>
-                                            <Image Source="https://github.com/OpenVK/openvk/blob/master/Web/static/img/logo.png?raw=true" x:Name="image" HorizontalAlignment="Center" Height="20" VerticalAlignment="Center" Width="20"/>
+                                            <Path Data="{StaticResource VkIcon}" Fill="White" Stretch="Uniform"/>
                                         </ControlTemplate>
                                     </ContentControl.Template>
                                 </ContentControl>
@@ -147,20 +147,26 @@
                     <i:Interaction.Behaviors>
                         <behaviours:VisibilityTransitionBehaviour Value="{Binding IsLoginFormVisible, Converter={StaticResource BoolToVisibilityConverter}}" AnimationIn="{StaticResource LoginFormTransitionIn}" AnimationOut="{StaticResource LoginFormTransitionOut}"/>
                     </i:Interaction.Behaviors>
-                    <StackPanel Margin="50,15,50,0" Width="285">
-                        <TextBlock Text="{x:Static localization:MainResources.LoginLoginTitle}" FontSize="12" Margin="0,20,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
-                        <TextBox x:Name="LoginTextBox" Width="285" Margin="0,3,0,0" Text="{Binding Login, Mode=TwoWay}" Style="{StaticResource CommonTextBoxStyle}" KeyUp="LoginTextBox_OnKeyUp"/>
+                    <StackPanel Margin="50,10,50,0" Width="285">
+                        <TextBlock Text="{x:Static localization:MainResources.LoginInstanceTitle}" FontSize="12" Margin="0,12,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBox x:Name="InstanceTextBox" Width="285" Margin="0,3,0,0" Text="{Binding InstanceAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CommonTextBoxStyle}" KeyUp="InstanceTextBox_OnKeyUp"/>
+                        <TextBlock Text="{x:Static localization:MainResources.LoginLoginTitle}" FontSize="12" Margin="0,10,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBox x:Name="LoginTextBox" Width="285" Margin="0,3,0,0" Text="{Binding Login, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CommonTextBoxStyle}" KeyUp="LoginTextBox_OnKeyUp"/>
                         <TextBlock Text="{x:Static localization:MainResources.LoginPasswordTitle}" FontSize="12" Margin="0,10,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
                         <controls:BindablePasswordBox x:Name="PasswordBox" Password="{Binding Password, Mode=TwoWay}" Width="285" Margin="0,3,0,0" KeyUp="PasswordBox_OnKeyUp"/>
+                        <StackPanel Visibility="{Binding ShowTwoFactor, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="{x:Static localization:MainResources.LoginTwoFactorTitle}" FontSize="12" Margin="0,10,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBox x:Name="TwoFactorTextBox" Width="285" Margin="0,3,0,0" Text="{Binding TwoFactorCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CommonTextBoxStyle}" KeyUp="TwoFactorTextBox_OnKeyUp"/>
+                        </StackPanel>
                         <StackPanel Visibility="{Binding ShowCaptcha, Converter={StaticResource BoolToVisibilityConverter}}">
                             <Image Source="{Binding CaptchaImg}" Margin="0,10,0,0" Height="70" HorizontalAlignment="Left"/>
                             <TextBlock Text="{x:Static localization:MainResources.CaptchaEnterSymbols}" FontSize="12" Margin="0,5,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBox Text="{Binding CaptchaKey, Mode=TwoWay}" Margin="0,3,0,12" Style="{StaticResource CommonTextBoxStyle}"/>
                         </StackPanel>
-                        <TextBlock Foreground="Red" Text="{Binding LoginError}" Margin="0,3,0,0" Visibility="{Binding LoginError, Converter={StaticResource NullToVisibilityConverter}}"
+                        <TextBlock Foreground="Red" Text="{Binding LoginError}" Margin="0,6,0,0" Visibility="{Binding LoginError, Converter={StaticResource NullToVisibilityConverter}}"
                                     TextWrapping="Wrap"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                            <Button Content="{x:Static localization:MainResources.LoginLoginButton}" Padding="23,3" Margin="0,0,10,0" Command="{Binding LoginCommand}" Style="{StaticResource HighlightedButtonStyle}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button Content="{x:Static localization:MainResources.LoginLoginButton}" Padding="23,3" Margin="0,0,10,0" IsEnabled="{Binding CanLogin}" Command="{Binding LoginCommand}" Style="{StaticResource HighlightedButtonStyle}"/>
                             <Button Content="{x:Static localization:MainResources.CancelButton}" Padding="23,3" Command="{Binding CancelLoginVkCommand}" Style="{StaticResource CommonButtonStyle}"/>
                         </StackPanel>
                     </StackPanel>
@@ -173,6 +179,7 @@
             </StackPanel>
         </Grid>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,7">
+            <TextBlock FontWeight="Normal" Text="Meridian for OpenVK — © Artem Shuba 2011–2020; LyStudios / LeenzeryDev." Foreground="{DynamicResource ForegroundBrush}" FontSize="10" Opacity="0.5"/>
             <TextBlock FontSize="10" Opacity="0.5" Margin="5,0,0,0">
                 <Hyperlink Foreground="{DynamicResource ForegroundBrush}" Command="{Binding Main.GoToSettingsCommand, Source={StaticResource Locator}}">
                     <Run Text="{x:Static localization:MainResources.LoginGoToSettings}"/>

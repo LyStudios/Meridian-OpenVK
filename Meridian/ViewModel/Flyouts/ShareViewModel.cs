@@ -15,9 +15,6 @@ using Meridian.Model;
 using Meridian.Services;
 using Meridian.View.Flyouts;
 using Neptune.UI.Extensions;
-using VkLib.Core.Attachments;
-using VkLib.Core.Groups;
-using VkLib.Core.Users;
 using Application = System.Windows.Application;
 using DragDropEffects = System.Windows.DragDropEffects;
 using IDropTarget = GongSolutions.Wpf.DragDrop.IDropTarget;
@@ -38,11 +35,11 @@ namespace Meridian.ViewModel.Flyouts
         private bool _shareAsSociety;
         private bool _shareSigned;
 
-        private List<VkGroup> _societies;
-        private VkGroup _selectedSociety;
+        private List<OvkGroup> _societies;
+        private OvkGroup _selectedSociety;
 
-        private List<VkProfile> _friends;
-        private VkProfile _selectedFriend;
+        private List<OvkUser> _friends;
+        private OvkUser _selectedFriend;
 
         #region Commands
 
@@ -114,7 +111,7 @@ namespace Meridian.ViewModel.Flyouts
             set { Set(ref _shareToSociety, value); }
         }
 
-        public List<VkGroup> Societies
+        public List<OvkGroup> Societies
         {
             get { return _societies; }
             set { Set(ref _societies, value); }
@@ -136,7 +133,7 @@ namespace Meridian.ViewModel.Flyouts
             }
         }
 
-        public VkGroup SelectedSociety
+        public OvkGroup SelectedSociety
         {
             get { return _selectedSociety; }
             set
@@ -151,13 +148,13 @@ namespace Meridian.ViewModel.Flyouts
             }
         }
 
-        public VkProfile SelectedFriend
+        public OvkUser SelectedFriend
         {
             get { return _selectedFriend; }
             set { Set(ref _selectedFriend, value); }
         }
 
-        public List<VkProfile> Friends
+        public List<OvkUser> Friends
         {
             get { return _friends; }
             set { Set(ref _friends, value); }
@@ -270,7 +267,7 @@ namespace Meridian.ViewModel.Flyouts
         {
             try
             {
-                var response = await ViewModelLocator.Vkontakte.Friends.Get(0, "photo", null, 0, 0);
+                var response = await DataService.GetFriends();
                 if (response.Items != null)
                     Friends = response.Items;
             }
@@ -296,7 +293,7 @@ namespace Meridian.ViewModel.Flyouts
         {
             try
             {
-                var response = await ViewModelLocator.Vkontakte.Groups.Get(0, fields: null, filter: "editor", count: 0, offset: 0);
+                var response = await DataService.GetSocieties(filter: "editor");
                 if (response.Items != null)
                     Societies = response.Items;
             }
@@ -315,19 +312,12 @@ namespace Meridian.ViewModel.Flyouts
             IsWorking = true;
             CanGoNext = false;
 
-            VkPhotoAttachment photoAttachment = null;
+            string photoAttachment = null;
             if (!string.IsNullOrEmpty(ImagePath))
             {
                 try
                 {
-                    var server = await ViewModelLocator.Vkontakte.Photos.GetWallUploadServer(0, ShareToSociety ? _selectedSociety.Id : 0);
-                    var o = await ViewModelLocator.Vkontakte.Photos.UploadWallPhoto(server, Path.GetFileName(ImagePath), File.OpenRead(ImagePath));
-                    if (o != null)
-                    {
-                        var photo = await ViewModelLocator.Vkontakte.Photos.SaveWallPhoto(o.Server, o.Photo, o.Hash, ShareToUser ? _selectedFriend.Id : 0, ShareToSociety ? _selectedSociety.Id : 0);
-                        if (photo != null)
-                            photoAttachment = new VkPhotoAttachment(photo);
-                    }
+                    photoAttachment = await DataService.UploadWallPhoto(ImagePath, ShareToSociety ? (long?)_selectedSociety.Id : null);
                 }
                 catch (Exception ex)
                 {
@@ -341,8 +331,8 @@ namespace Meridian.ViewModel.Flyouts
             progress.Report(1);
             try
             {
-                var attachments = new List<VkAttachment>();
-                if (photoAttachment != null)
+                var attachments = new List<string>();
+                if (!string.IsNullOrEmpty(photoAttachment))
                     attachments.Add(photoAttachment);
 
                 if (Tracks != null)
@@ -361,7 +351,7 @@ namespace Meridian.ViewModel.Flyouts
                 else if (ShareToUser)
                     targetId = _selectedFriend.Id;
 
-                var postId = await ViewModelLocator.Vkontakte.Wall.Post(targetId, null, attachments, _shareAsSociety, _shareSigned);
+                var postId = await DataService.PostToWall(targetId, null, attachments, _shareAsSociety, _shareSigned);
                 if (postId > 0)
                 {
                     Close();
@@ -376,12 +366,12 @@ namespace Meridian.ViewModel.Flyouts
             CanGoNext = true;
         }
 
-        private async Task<List<VkAudioAttachment>> GetAudioList(IProgress<int> progress, CancellationToken token)
+        private async Task<List<string>> GetAudioList(IProgress<int> progress, CancellationToken token)
         {
             if (Tracks == null)
                 return null;
 
-            var result = new List<VkAudioAttachment>();
+            var result = new List<string>();
             int requestsCount = 0;
             foreach (var audio in Tracks)
             {
@@ -402,10 +392,7 @@ namespace Meridian.ViewModel.Flyouts
 
                     if (vkAudio != null)
                     {
-                        var audioAttachment = new VkAudioAttachment();
-                        audioAttachment.Id = long.Parse(vkAudio.Id);
-                        audioAttachment.Owner_Id = vkAudio.Owner_Id;
-                        result.Add(audioAttachment);
+                        result.Add(string.Format("audio{0}_{1}", vkAudio.OwnerId, vkAudio.Id));
                     }
                     else
                     {
@@ -422,10 +409,7 @@ namespace Meridian.ViewModel.Flyouts
                 }
                 else
                 {
-                    var audioAttachment = new VkAudioAttachment();
-                    audioAttachment.Id = long.Parse(audio.Id);
-                    audioAttachment.Owner_Id = audio.Owner_Id;
-                    result.Add(audioAttachment);
+                    result.Add(string.Format("audio{0}_{1}", audio.OwnerId, audio.Id));
                 }
 
                 if (token.IsCancellationRequested)

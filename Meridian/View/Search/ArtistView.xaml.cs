@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls.Primitives;
-using LastFmLib.Core.Artist;
 using Meridian.Controls;
+using Meridian.Model;
 using Meridian.ViewModel;
 using Meridian.ViewModel.Search;
 
@@ -24,7 +24,7 @@ namespace Meridian.View.Search
 
         public override void OnNavigatedTo()
         {
-            var artist = (LastFmArtist)NavigationContext.Parameters["artist"];
+            var artist = (OvkArtist)NavigationContext.Parameters["artist"];
             _viewModel.Artist = artist;
 
             _viewModel.Activate();

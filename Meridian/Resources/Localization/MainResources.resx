@@ -706,7 +706,7 @@
     <value>THIS PC</value>
   </data>
   <data name="MainMenuVkTitle" xml:space="preserve">
-    <value>OpenVK</value>
+    <value>OPENVK</value>
   </data>
   <data name="AlbumsTab" xml:space="preserve">
     <value>Albums</value>
@@ -806,5 +806,50 @@
   </data>
   <data name="LoginGoToSettings" xml:space="preserve">
     <value>Go to settings.</value>
+  </data>
+  <data name="LoginInstanceTitle" xml:space="preserve">
+    <value>OpenVK instance</value>
+  </data>
+  <data name="LoginTwoFactorTitle" xml:space="preserve">
+    <value>2FA code</value>
+  </data>
+  <data name="SettingsInstanceAddress" xml:space="preserve">
+    <value>OpenVK instance URL</value>
+  </data>
+  <data name="ContextMenuDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="NotificationDownloading" xml:space="preserve">
+    <value>Downloading track...</value>
+  </data>
+  <data name="NotificationDownloaded" xml:space="preserve">
+    <value>Track downloaded</value>
+  </data>
+  <data name="NotificationDownloadFailed" xml:space="preserve">
+    <value>Unable to download track</value>
+  </data>
+  <data name="HeaderMenuDownloadCurrent" xml:space="preserve">
+    <value>Download current list</value>
+  </data>
+  <data name="HeaderMenuDownloadAllSongs" xml:space="preserve">
+    <value>Download all my songs</value>
+  </data>
+  <data name="HeaderMenuDownloadAlbum" xml:space="preserve">
+    <value>Download album</value>
+  </data>
+  <data name="DownloadSelectFolder" xml:space="preserve">
+    <value>Select folder to save tracks</value>
+  </data>
+  <data name="NotificationDownloadingBatch" xml:space="preserve">
+    <value>Downloading {0} of {1}...</value>
+  </data>
+  <data name="NotificationDownloadedBatch" xml:space="preserve">
+    <value>Downloaded {0} of {1} tracks</value>
+  </data>
+  <data name="NotificationDownloadAlreadyRunning" xml:space="preserve">
+    <value>Download is already in progress</value>
+  </data>
+  <data name="NotificationDownloadNothing" xml:space="preserve">
+    <value>No tracks to download</value>
   </data>
 </root>

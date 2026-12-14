@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Meridian.Controls;
+using Meridian.Domain;
 using Meridian.Model;
 using Meridian.Services;
 using Meridian.ViewModel;
 using Neptune.UI.Extensions;
-using VkLib.Core.Audio;
 using VkAudio = Meridian.Model.VkAudio;
 
 namespace Meridian.View.Flyouts
@@ -20,10 +20,10 @@ namespace Meridian.View.Flyouts
     /// </summary>
     public partial class AddToAlbumView : UserControl, INotifyPropertyChanged
     {
-        private List<VkAudioAlbum> _albums;
+        private List<OvkAudioAlbum> _albums;
         private VkAudio _track;
 
-        public List<VkAudioAlbum> Albums
+        public List<OvkAudioAlbum> Albums
         {
             get { return _albums; }
             set
@@ -83,7 +83,7 @@ namespace Meridian.View.Flyouts
 
         private async void AddButtonClick(object sender, RoutedEventArgs e)
         {
-            var album = AlbumsComboBox.SelectedValue as VkAudioAlbum;
+            var album = AlbumsComboBox.SelectedValue as OvkAudioAlbum;
             if (album == null && !string.IsNullOrEmpty(AlbumsComboBox.Text))
             {
                 album = await AddNewAlbum(AlbumsComboBox.Text);
@@ -104,7 +104,7 @@ namespace Meridian.View.Flyouts
 
             try
             {
-                var result = await ViewModelLocator.Vkontakte.Audio.MoveToAlbum(album.Id,
+                var result = await DataService.MoveToAlbum(album.Id,
                     new List<long>() { long.Parse(_track.Id) });
                 if (!result)
                 {
@@ -120,16 +120,16 @@ namespace Meridian.View.Flyouts
             Close();
         }
 
-        private async Task<VkAudioAlbum> AddNewAlbum(string title)
+        private async Task<OvkAudioAlbum> AddNewAlbum(string title)
         {
             try
             {
-                var newAlbumId = await ViewModelLocator.Vkontakte.Audio.AddAlbum(title);
+                var newAlbumId = await DataService.AddAlbum(title);
                 if (newAlbumId != 0)
                 {
-                    var album = new VkAudioAlbum();
+                    var album = new OvkAudioAlbum();
                     album.Id = newAlbumId;
-                    album.OwnerId = ViewModelLocator.Vkontakte.AccessToken.UserId;
+                    album.OwnerId = Domain.Settings.Instance.AccessToken?.UserId ?? 0;
                     album.Title = title;
                     return album;
                 }

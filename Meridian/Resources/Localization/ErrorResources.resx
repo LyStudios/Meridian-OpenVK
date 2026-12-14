@@ -183,6 +183,15 @@
   <data name="LoginErrorNeedValidation" xml:space="preserve">
     <value>Validation is required. You will be redirected to validation page.</value>
   </data>
+  <data name="LoginCommonError" xml:space="preserve">
+    <value>Unable to sign in. Check the instance URL and your internet connection.</value>
+  </data>
+  <data name="LoginErrorInvalidInstance" xml:space="preserve">
+    <value>Invalid OpenVK instance URL.</value>
+  </data>
+  <data name="LoginErrorNeedTwoFactor" xml:space="preserve">
+    <value>Two-factor authentication is required. Enter your 2FA code.</value>
+  </data>
   <data name="WmpMissingError" xml:space="preserve">
     <value>Windows Media Player 10 or higher is required to play music.</value>
   </data>

@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:controls="clr-namespace:Meridian.Controls"
-      xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       xmlns:behaviours="clr-namespace:Meridian.Behaviours"
       xmlns:helpers="clr-namespace:Meridian.Helpers"
       xmlns:localization="clr-namespace:Meridian.Resources.Localization"
@@ -42,6 +42,7 @@
                 <Border Background="White" BorderThickness="1" BorderBrush="Black">
                     <ItemsControl>
                         <MenuItem Header="{x:Static localization:MainResources.HeaderMenuSave}" Command="{Binding SaveCommand}" Click="MenuItem_OnClick"/>
+                        <MenuItem Header="{x:Static localization:MainResources.HeaderMenuDownloadAlbum}" Command="{Binding DownloadCommand}" Click="MenuItem_OnClick"/>
                         <MenuItem Header="{x:Static localization:MainResources.HeaderMenuShare}" Command="{Binding ShareCommand}" Click="MenuItem_OnClick"/>
                     </ItemsControl>
                 </Border>
@@ -54,10 +55,13 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <Image Source="{Binding Album.ImageLarge}" Width="45" Height="45" Stretch="UniformToFill" HorizontalAlignment="Center"/>
-                <StackPanel Grid.Column="1" Margin="10,-7,0,0">
-                    <ToggleButton x:Name="HeaderButton" Content="{Binding Album.Name}" Style="{StaticResource HeaderButtonStyle}" Margin="-2,0,0,0" FontSize="24"/>
-                    <TextBlock Text="{Binding Album.Artist}" FontSize="13" Margin="0,-2,0,0" Opacity="0.7" Foreground="{DynamicResource ForegroundBrush}"/>
+                <Grid Width="45" Height="45" HorizontalAlignment="Center" Visibility="{Binding Album.CoverUrl, Converter={StaticResource NullToVisibilityConverter}}">
+                    <Image helpers:ImageAsyncHelper.SourceUri="{Binding Album.CoverUrl}" Width="45" Height="45" Stretch="UniformToFill" HorizontalAlignment="Center"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Margin="10,-7,0,0" VerticalAlignment="Center">
+                    <ToggleButton x:Name="HeaderButton" Content="{Binding Album.Title}" Style="{StaticResource HeaderButtonStyle}" Margin="-2,0,0,0" FontSize="24"/>
+                    <TextBlock Text="{Binding Album.Description}" FontSize="13" Margin="0,-2,0,0" Opacity="0.7" Foreground="{DynamicResource ForegroundBrush}"
+                               TextTrimming="CharacterEllipsis" Visibility="{Binding Album.Description, Converter={StaticResource NullToVisibilityConverter}}"/>
                 </StackPanel>
             </Grid>
         </Grid>
@@ -89,9 +93,13 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
-                        <Image helpers:ImageAsyncHelper.SourceUri="{Binding ImageMedium}" Width="30" Height="30"/>
-                        <TextBlock Text="{Binding Name}" Grid.Column="1" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                                   ToolTip="{Binding Name}"/>
+                        <Grid Width="30" Height="30">
+                            <Rectangle Fill="{DynamicResource AccentBrush}" Opacity="0.25"/>
+                            <Image Source="/Resources/Images/cover_default.png" Margin="5" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Image helpers:ImageAsyncHelper.SourceUri="{Binding CoverUrl}" Width="30" Height="30" Stretch="UniformToFill"/>
+                        </Grid>
+                        <TextBlock Text="{Binding Title}" Grid.Column="1" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                   ToolTip="{Binding Title}"/>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

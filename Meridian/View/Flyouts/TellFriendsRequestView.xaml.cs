@@ -7,7 +7,6 @@ using Meridian.Resources.Localization;
 using Meridian.Services;
 using Meridian.ViewModel;
 using Neptune.UI.Extensions;
-using VkLib.Core.Attachments;
 
 namespace Meridian.View.Flyouts
 {
@@ -48,8 +47,8 @@ namespace Meridian.View.Flyouts
         {
             try
             {
-                var posId = await ViewModelLocator.Vkontakte.Wall.Post(message: MainResources.AboutTellMessage, attachments:
-                    new[] { new VkLinkAttachment() { Url = "http://meridianvk.com" } });
+                var posId = await DataService.PostToWall(0, MainResources.AboutTellMessage,
+                    new[] { "https://github.com/LyStudios/Meridian-OpenVK" });
 
                 if (posId != 0)
                 {

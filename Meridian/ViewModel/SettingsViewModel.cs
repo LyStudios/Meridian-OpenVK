@@ -21,7 +21,6 @@ using Meridian.Resources.Localization;
 using Meridian.Services;
 using Meridian.Services.Media.Core;
 using Meridian.View.Flyouts;
-using VkLib.Core.Attachments;
 using GalaSoft.MvvmLight.Messaging;
 using Neptune.Messages;
 
@@ -35,7 +34,6 @@ namespace Meridian.ViewModel
             {MainResources.SettingsMenuHotkeys, "/View/Settings/SettingsHotkeysView.xaml"},
             {MainResources.SettingsRemotePlay, "/View/Settings/SettingsRemotePlayView.xaml"},
             {MainResources.SettingsMenuAccounts, "/View/Settings/SettingsAccountsView.xaml"},
-            {MainResources.SettingsMenuUpdates, "/View/Settings/SettingsUpdatesView.xaml"},
             {MainResources.SettingsMenuAbout, "/View/Settings/SettingsAboutView.xaml"}
         };
 
@@ -63,11 +61,23 @@ namespace Meridian.ViewModel
             new SettingsLanguage() {LanguageCode = "ru", Title = CultureInfo.GetCultureInfo("ru").NativeName}
         };
 
-        private readonly List<SettingsEngine> _engines = new List<SettingsEngine>()
-                {
-                    new SettingsEngine() { Title = "Windows Media Player", Engine = MediaEngine.Wmp },
-                    new SettingsEngine() { Title = "NAudio", Engine = MediaEngine.NAudio }
-                };
+        private readonly List<SettingsEngine> _engines = BuildSupportedEngines();
+
+        private static List<SettingsEngine> BuildSupportedEngines()
+        {
+            var list = new List<SettingsEngine>
+            {
+                new SettingsEngine() { Title = "Windows Media Player", Engine = MediaEngine.Wmp },
+                new SettingsEngine() { Title = "NAudio", Engine = MediaEngine.NAudio }
+            };
+
+#if WINDOWS_UWP_MEDIA
+            if (Environment.OSVersion.Version.Major >= 10)
+                list.Add(new SettingsEngine() { Title = "UWP (Windows 10/11)", Engine = MediaEngine.Uwp });
+#endif
+
+            return list;
+        }
 
         private readonly List<SettingsHotkey> _hotkeys = new List<SettingsHotkey>();
         private string _selectedTheme;
@@ -89,6 +99,7 @@ namespace Meridian.ViewModel
         private string _remotePlayPort;
         private bool _enableRemotePlay;
         private bool _useHttps;
+        private string _instanceAddress;
 
         private bool _isSidebarOpened;
 
@@ -395,18 +406,30 @@ namespace Meridian.ViewModel
         public bool CanUseHttps
         {
             //https currently works only in NAudio
-            get { return SelectedEngine.Engine == MediaEngine.NAudio; }
+            get { return SelectedEngine != null && SelectedEngine.Engine == MediaEngine.NAudio; }
         }
 
         public bool UseHttps
         {
-            get { return _useHttps;}
+            get { return _useHttps; }
             set
             {
                 if (Set(ref _useHttps, value))
                 {
                     CanSave = true;
                     RestartRequired = true;
+                }
+            }
+        }
+
+        public string InstanceAddress
+        {
+            get { return _instanceAddress; }
+            set
+            {
+                if (Set(ref _instanceAddress, value))
+                {
+                    CanSave = true;
                 }
             }
         }
@@ -425,10 +448,13 @@ namespace Meridian.ViewModel
             _blurBackground = Domain.Settings.Instance.BlurBackground;
             _downloadArtistArt = Domain.Settings.Instance.DownloadArtistArt;
             _downloadAlbumArt = Domain.Settings.Instance.DownloadAlbumArt;
-            _selectedEngine = Engines.FirstOrDefault(e => e.Engine == Domain.Settings.Instance.MediaEngine);
+            _selectedEngine = Engines.FirstOrDefault(e => e.Engine == Domain.Settings.Instance.MediaEngine)
+                ?? Engines.FirstOrDefault(e => e.Engine == MediaEngine.NAudio)
+                ?? Engines.First();
             _enableRemotePlay = Domain.Settings.Instance.EnableRemotePlay;
             _remotePlayPort = Domain.Settings.Instance.RemotePlayPort.ToString();
             _useHttps = Domain.Settings.Instance.UseHttps;
+            _instanceAddress = OpenVkUrlHelper.NormalizeInstanceUrl(Domain.Settings.Instance.InstanceAddress);
 
             if (string.IsNullOrEmpty(Domain.Settings.Instance.RemotePlayAddress))
             {
@@ -586,7 +612,7 @@ namespace Meridian.ViewModel
             {
                 SaveSettings();
 
-                Process.Start(Application.ResourceAssembly.Location);
+                ProcessHelper.RestartApplication();
                 Application.Current.Shutdown();
             });
 
@@ -606,9 +632,10 @@ namespace Meridian.ViewModel
 
             SignOutLastFmCommand = new RelayCommand(AccountManager.LogoutLastFm);
 
-
             ClearCacheCommand = new RelayCommand(async () =>
             {
+                DataService.ClearArtworkCache();
+
                 if (!Directory.Exists("Cache"))
                     return;
 
@@ -703,9 +730,15 @@ namespace Meridian.ViewModel
 
             Domain.Settings.Instance.UseHttps = UseHttps;
 
+            var previousInstance = OpenVkUrlHelper.NormalizeInstanceUrl(Domain.Settings.Instance.InstanceAddress);
+            var newInstance = OpenVkUrlHelper.NormalizeInstanceUrl(InstanceAddress);
+            var instanceChanged = !string.Equals(previousInstance, newInstance, StringComparison.OrdinalIgnoreCase);
+            ViewModelLocator.ConfigureInstance(newInstance);
+            InstanceAddress = newInstance;
+
             if (BlurBackground)
             {
-                ((MainWindow)Application.Current.MainWindow).BackgroundArtControl.Effect = new BlurEffect() { RenderingBias = RenderingBias.Quality, Radius = 35 };
+                ((MainWindow)Application.Current.MainWindow).BackgroundArtControl.Effect = new BlurEffect() { RenderingBias = RenderingBias.Performance, Radius = 35 };
             }
             else
             {
@@ -922,6 +955,12 @@ namespace Meridian.ViewModel
 
             Domain.Settings.Instance.Save();
 
+            if (instanceChanged && Domain.Settings.Instance.AccessToken != null)
+            {
+                AccountManager.LogOutVk();
+                return;
+            }
+
             CloseSettingsCommand.Execute(null);
         }
 
@@ -973,8 +1012,8 @@ namespace Meridian.ViewModel
         {
             try
             {
-                var posId = await ViewModelLocator.Vkontakte.Wall.Post(message: MainResources.AboutTellMessage, attachments:
-                    new[] { new VkLinkAttachment() { Url = "http://meridianvk.com" } });
+                var posId = await DataService.PostToWall(0, MainResources.AboutTellMessage,
+                    new[] { "https://github.com/LyStudios/Meridian-OpenVK" });
 
                 if (posId != 0)
                 {

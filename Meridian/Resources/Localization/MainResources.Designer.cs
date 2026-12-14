@@ -19,7 +19,7 @@ namespace Meridian.Resources.Localization {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class MainResources {
@@ -79,7 +79,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Meridian is the best way to listen to music from OpenVK..
+        ///   Looks up a localized string similar to Meridian is the best way to listen to music from Vkontakte..
         /// </summary>
         public static string AboutTellMessage {
             get {
@@ -745,7 +745,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New to OpenVK? Sign Up now!.
+        ///   Looks up a localized string similar to New to VK? Sign Up now!.
         /// </summary>
         public static string LoginRegisterButton {
             get {
@@ -754,7 +754,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Login with OpenVK.
+        ///   Looks up a localized string similar to Login with VK.
         /// </summary>
         public static string LoginStartLoginButton {
             get {
@@ -889,7 +889,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenVK.
+        ///   Looks up a localized string similar to VK.
         /// </summary>
         public static string MainMenuVkTitle {
             get {
@@ -1276,7 +1276,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Popular music from OpenVK.
+        ///   Looks up a localized string similar to Popular music from VK.
         /// </summary>
         public static string PopularSubHeader {
             get {
@@ -1501,7 +1501,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenVK.
+        ///   Looks up a localized string similar to VK.
         /// </summary>
         public static string SettingsAccountsVk {
             get {
@@ -2104,7 +2104,7 @@ namespace Meridian.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show what I&apos;m listening in my OpenVK status.
+        ///   Looks up a localized string similar to Show what I&apos;m listening in my VK status.
         /// </summary>
         public static string VkStatusBroadcasting {
             get {
@@ -2127,6 +2127,141 @@ namespace Meridian.Resources.Localization {
         public static string WallTab {
             get {
                 return ResourceManager.GetString("WallTab", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to OpenVK instance.
+        /// </summary>
+        public static string LoginInstanceTitle {
+            get {
+                return ResourceManager.GetString("LoginInstanceTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 2FA code.
+        /// </summary>
+        public static string LoginTwoFactorTitle {
+            get {
+                return ResourceManager.GetString("LoginTwoFactorTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to OpenVK instance URL.
+        /// </summary>
+        public static string SettingsInstanceAddress {
+            get {
+                return ResourceManager.GetString("SettingsInstanceAddress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download.
+        /// </summary>
+        public static string ContextMenuDownload {
+            get {
+                return ResourceManager.GetString("ContextMenuDownload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading track....
+        /// </summary>
+        public static string NotificationDownloading {
+            get {
+                return ResourceManager.GetString("NotificationDownloading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Track downloaded.
+        /// </summary>
+        public static string NotificationDownloaded {
+            get {
+                return ResourceManager.GetString("NotificationDownloaded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to download track.
+        /// </summary>
+        public static string NotificationDownloadFailed {
+            get {
+                return ResourceManager.GetString("NotificationDownloadFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download current list.
+        /// </summary>
+        public static string HeaderMenuDownloadCurrent {
+            get {
+                return ResourceManager.GetString("HeaderMenuDownloadCurrent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download all my songs.
+        /// </summary>
+        public static string HeaderMenuDownloadAllSongs {
+            get {
+                return ResourceManager.GetString("HeaderMenuDownloadAllSongs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download album.
+        /// </summary>
+        public static string HeaderMenuDownloadAlbum {
+            get {
+                return ResourceManager.GetString("HeaderMenuDownloadAlbum", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select folder to save tracks.
+        /// </summary>
+        public static string DownloadSelectFolder {
+            get {
+                return ResourceManager.GetString("DownloadSelectFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading {0} of {1}....
+        /// </summary>
+        public static string NotificationDownloadingBatch {
+            get {
+                return ResourceManager.GetString("NotificationDownloadingBatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloaded {0} of {1} tracks.
+        /// </summary>
+        public static string NotificationDownloadedBatch {
+            get {
+                return ResourceManager.GetString("NotificationDownloadedBatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download is already in progress.
+        /// </summary>
+        public static string NotificationDownloadAlreadyRunning {
+            get {
+                return ResourceManager.GetString("NotificationDownloadAlreadyRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No tracks to download.
+        /// </summary>
+        public static string NotificationDownloadNothing {
+            get {
+                return ResourceManager.GetString("NotificationDownloadNothing", resourceCulture);
             }
         }
     }

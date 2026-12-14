@@ -1,24 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
 using GalaSoft.MvvmLight.Command;
+using Meridian.Model;
 using Meridian.Resources.Localization;
 using Meridian.Services;
 using Neptune.Messages;
-using VkLib.Core.Users;
 
 namespace Meridian.ViewModel.People
 {
     public class SubscriptionsViewModel : ViewModelBase
     {
-        private List<VkProfile> _subscrptions;
+        private List<OvkUser> _subscrptions;
 
         #region
 
-        public RelayCommand<VkProfile> GoToSubscriptionCommand { get; private set; }
+        public RelayCommand<OvkUser> GoToSubscriptionCommand { get; private set; }
 
         #endregion
 
-        public List<VkProfile> Subscriptions
+        public List<OvkUser> Subscriptions
         {
             get { return _subscrptions; }
             set
@@ -46,7 +46,7 @@ namespace Meridian.ViewModel.People
 
         private void InitializeCommands()
         {
-            GoToSubscriptionCommand = new RelayCommand<VkProfile>(subscription =>
+            GoToSubscriptionCommand = new RelayCommand<OvkUser>(subscription =>
             {
                 MessengerInstance.Send(new NavigateToPageMessage()
                 {
