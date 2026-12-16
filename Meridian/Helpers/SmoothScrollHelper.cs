@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -8,8 +9,10 @@ namespace Meridian.Helpers
 {
     public static class SmoothScrollHelper
     {
-        private const double PixelsPerLine = 18.0;
+        private const double PixelsPerLine = 20.0;
         private const long TouchpadGestureWindowMs = 180;
+
+        private static readonly ScrollEventHandler ScrollBarScrollHandler = OnScrollBarScroll;
 
         public static readonly DependencyProperty IsEnabledProperty =
             DependencyProperty.RegisterAttached(
@@ -55,13 +58,17 @@ namespace Meridian.Helpers
             if ((bool)e.NewValue)
             {
                 scrollViewer.PreviewMouseWheel += OnPreviewMouseWheel;
+                scrollViewer.PreviewKeyDown += OnPreviewKeyDown;
                 scrollViewer.ScrollChanged += OnScrollChanged;
+                scrollViewer.AddHandler(ScrollBar.ScrollEvent, ScrollBarScrollHandler, true);
                 scrollViewer.Unloaded += OnUnloaded;
             }
             else
             {
                 scrollViewer.PreviewMouseWheel -= OnPreviewMouseWheel;
+                scrollViewer.PreviewKeyDown -= OnPreviewKeyDown;
                 scrollViewer.ScrollChanged -= OnScrollChanged;
+                scrollViewer.RemoveHandler(ScrollBar.ScrollEvent, ScrollBarScrollHandler);
                 scrollViewer.Unloaded -= OnUnloaded;
 
                 var state = (SmoothScrollState)scrollViewer.GetValue(StateProperty);
@@ -78,13 +85,54 @@ namespace Meridian.Helpers
             }
         }
 
+        private static void OnScrollBarScroll(object sender, ScrollEventArgs e)
+        {
+            if (sender is ScrollViewer scrollViewer)
+            {
+                var state = (SmoothScrollState)scrollViewer.GetValue(StateProperty);
+                state?.StopAnimation();
+            }
+        }
+
+        private static void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            switch (e.Key)
+            {
+                case Key.Up:
+                case Key.Down:
+                case Key.PageUp:
+                case Key.PageDown:
+                case Key.Home:
+                case Key.End:
+                    if (sender is ScrollViewer scrollViewer)
+                    {
+                        var state = (SmoothScrollState)scrollViewer.GetValue(StateProperty);
+                        state?.StopAnimation();
+                    }
+                    break;
+            }
+        }
+
         private static void OnScrollChanged(object sender, ScrollChangedEventArgs e)
         {
             if (!(sender is ScrollViewer scrollViewer))
                 return;
 
             var state = (SmoothScrollState)scrollViewer.GetValue(StateProperty);
-            if (state != null && state.IsAnimating && !state.IsInternalScroll && Math.Abs(e.VerticalChange) > 0.01)
+            if (state == null || !state.IsAnimating)
+                return;
+
+            // Cancel smooth animation if the user is actively dragging a scrollbar thumb
+            // or if an external jump moved the offset outside the current animation range.
+            if (Mouse.Captured is Thumb)
+            {
+                state.StopAnimation();
+                return;
+            }
+
+            if (Math.Abs(e.VerticalChange) > 0.01 &&
+                Math.Abs(e.ExtentHeightChange) < 0.1 &&
+                state.IsExternalScroll(e.VerticalOffset, scrollViewer.ScrollableHeight))
             {
                 state.StopAnimation();
             }
@@ -98,8 +146,11 @@ namespace Meridian.Helpers
             if (!(sender is ScrollViewer scrollViewer))
                 return;
 
-            if (scrollViewer.ScrollableHeight <= 0)
+            if (scrollViewer.VerticalScrollBarVisibility == ScrollBarVisibility.Disabled ||
+                scrollViewer.ScrollableHeight <= 0)
+            {
                 return;
+            }
 
             if (scrollViewer.TemplatedParent is ComboBox)
                 return;
@@ -111,8 +162,10 @@ namespace Meridian.Helpers
                 return;
             }
 
-            int wheelLines = Math.Max(1, SystemParameters.WheelScrollLines);
-            double pixelsPerDetent = wheelLines * PixelsPerLine;
+            int wheelLines = SystemParameters.WheelScrollLines;
+            double pixelsPerDetent = wheelLines < 0
+                ? Math.Max(scrollViewer.ViewportHeight * 0.9, PixelsPerLine * 3.0)
+                : Math.Max(1, wheelLines) * PixelsPerLine;
             double pixelDelta = -(e.Delta / 120.0) * pixelsPerDetent;
 
             if (Math.Abs(pixelDelta) < 0.01)
@@ -143,17 +196,8 @@ namespace Meridian.Helpers
 
             if (isPrecisionTouchpad)
             {
-                // Precision Touchpad already streams smooth 120Hz deltas + Windows inertia; apply 1:1 immediately
-                state.StopAnimation();
-                state.IsInternalScroll = true;
-                try
-                {
-                    scrollViewer.ScrollToVerticalOffset(targetOffset);
-                }
-                finally
-                {
-                    state.IsInternalScroll = false;
-                }
+                // Precision Touchpad / high-res wheel streams smooth deltas + OS inertia; apply 1:1 immediately
+                state.ApplyImmediate(targetOffset);
             }
             else
             {
@@ -169,7 +213,9 @@ namespace Meridian.Helpers
             var current = source;
             while (current != null && !ReferenceEquals(current, outer))
             {
-                if (current is ScrollViewer inner && inner.ScrollableHeight > 0)
+                if (current is ScrollViewer inner &&
+                    inner.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled &&
+                    inner.ScrollableHeight > 0)
                 {
                     var innerState = (SmoothScrollState)inner.GetValue(StateProperty);
                     bool innerAnimating = innerState != null && innerState.IsAnimating;

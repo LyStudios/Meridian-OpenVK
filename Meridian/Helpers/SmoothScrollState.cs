@@ -11,12 +11,12 @@ namespace Meridian.Helpers
         private readonly Stopwatch _stopwatch = new Stopwatch();
         private long _lastFrameTicks;
         private bool _isAnimating;
+        private double _spanMin;
+        private double _spanMax;
 
         public double CurrentOffset { get; set; }
 
         public double TargetOffset { get; set; }
-
-        public bool IsInternalScroll { get; set; }
 
         public long LastTouchpadTimestampMs { get; set; } = -10000;
 
@@ -37,9 +37,16 @@ namespace Meridian.Helpers
             if (!_isAnimating)
             {
                 CurrentOffset = _scrollViewer.VerticalOffset;
+                _spanMin = Math.Min(CurrentOffset, targetOffset);
+                _spanMax = Math.Max(CurrentOffset, targetOffset);
                 _lastFrameTicks = _stopwatch.ElapsedTicks;
                 _isAnimating = true;
                 CompositionTarget.Rendering += OnRendering;
+            }
+            else
+            {
+                _spanMin = Math.Min(_spanMin, Math.Min(CurrentOffset, targetOffset));
+                _spanMax = Math.Max(_spanMax, Math.Max(CurrentOffset, targetOffset));
             }
         }
 
@@ -50,6 +57,27 @@ namespace Meridian.Helpers
 
             _isAnimating = false;
             CompositionTarget.Rendering -= OnRendering;
+        }
+
+        public void ApplyImmediate(double offset)
+        {
+            StopAnimation();
+            CurrentOffset = offset;
+            TargetOffset = offset;
+            _spanMin = offset;
+            _spanMax = offset;
+            _scrollViewer.ScrollToVerticalOffset(offset);
+        }
+
+        public bool IsExternalScroll(double reportedOffset, double scrollableHeight)
+        {
+            if (!_isAnimating)
+                return false;
+
+            double minExpected = Clamp(_spanMin, 0, scrollableHeight) - 4.0;
+            double maxExpected = Clamp(_spanMax, 0, scrollableHeight) + 4.0;
+
+            return reportedOffset < minExpected || reportedOffset > maxExpected;
         }
 
         private void OnRendering(object sender, EventArgs e)
@@ -99,15 +127,16 @@ namespace Meridian.Helpers
         private void ApplyOffset(double offset)
         {
             CurrentOffset = offset;
-            IsInternalScroll = true;
-            try
-            {
-                _scrollViewer.ScrollToVerticalOffset(offset);
-            }
-            finally
-            {
-                IsInternalScroll = false;
-            }
+            _scrollViewer.ScrollToVerticalOffset(offset);
+        }
+
+        private static double Clamp(double value, double min, double max)
+        {
+            if (value < min)
+                return min;
+            if (value > max)
+                return max;
+            return value;
         }
     }
 }
